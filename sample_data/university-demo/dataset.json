@@ -1,0 +1,1140 @@
+{
+  "schema_version": "2.2",
+  "institution": {
+    "id": "university-demo",
+    "name": "University Demo",
+    "timezone": "UTC"
+  },
+  "term": {
+    "id": "fall-2026",
+    "label": "Fall 2026 (synthetic)"
+  },
+  "calendar": {
+    "period_start_spacing_minutes": 60,
+    "single_period_elapsed_minutes": 55,
+    "periods": [
+      {
+        "id": "Mon-09:00",
+        "weekday": "Mon",
+        "start": "09:00",
+        "end": "09:55",
+        "provenance": "SYNTHETIC",
+        "verification": "VERIFIED"
+      },
+      {
+        "id": "Mon-10:00",
+        "weekday": "Mon",
+        "start": "10:00",
+        "end": "10:55",
+        "provenance": "SYNTHETIC",
+        "verification": "VERIFIED"
+      },
+      {
+        "id": "Mon-11:00",
+        "weekday": "Mon",
+        "start": "11:00",
+        "end": "11:55",
+        "provenance": "SYNTHETIC",
+        "verification": "VERIFIED"
+      },
+      {
+        "id": "Mon-13:00",
+        "weekday": "Mon",
+        "start": "13:00",
+        "end": "13:55",
+        "provenance": "SYNTHETIC",
+        "verification": "VERIFIED"
+      },
+      {
+        "id": "Mon-14:00",
+        "weekday": "Mon",
+        "start": "14:00",
+        "end": "14:55",
+        "provenance": "SYNTHETIC",
+        "verification": "VERIFIED"
+      },
+      {
+        "id": "Mon-15:00",
+        "weekday": "Mon",
+        "start": "15:00",
+        "end": "15:55",
+        "provenance": "SYNTHETIC",
+        "verification": "VERIFIED"
+      },
+      {
+        "id": "Tue-09:00",
+        "weekday": "Tue",
+        "start": "09:00",
+        "end": "09:55",
+        "provenance": "SYNTHETIC",
+        "verification": "VERIFIED"
+      },
+      {
+        "id": "Tue-10:00",
+        "weekday": "Tue",
+        "start": "10:00",
+        "end": "10:55",
+        "provenance": "SYNTHETIC",
+        "verification": "VERIFIED"
+      },
+      {
+        "id": "Tue-11:00",
+        "weekday": "Tue",
+        "start": "11:00",
+        "end": "11:55",
+        "provenance": "SYNTHETIC",
+        "verification": "VERIFIED"
+      },
+      {
+        "id": "Tue-13:00",
+        "weekday": "Tue",
+        "start": "13:00",
+        "end": "13:55",
+        "provenance": "SYNTHETIC",
+        "verification": "VERIFIED"
+      },
+      {
+        "id": "Tue-14:00",
+        "weekday": "Tue",
+        "start": "14:00",
+        "end": "14:55",
+        "provenance": "SYNTHETIC",
+        "verification": "VERIFIED"
+      },
+      {
+        "id": "Tue-15:00",
+        "weekday": "Tue",
+        "start": "15:00",
+        "end": "15:55",
+        "provenance": "SYNTHETIC",
+        "verification": "VERIFIED"
+      },
+      {
+        "id": "Wed-09:00",
+        "weekday": "Wed",
+        "start": "09:00",
+        "end": "09:55",
+        "provenance": "SYNTHETIC",
+        "verification": "VERIFIED"
+      },
+      {
+        "id": "Wed-10:00",
+        "weekday": "Wed",
+        "start": "10:00",
+        "end": "10:55",
+        "provenance": "SYNTHETIC",
+        "verification": "VERIFIED"
+      },
+      {
+        "id": "Wed-11:00",
+        "weekday": "Wed",
+        "start": "11:00",
+        "end": "11:55",
+        "provenance": "SYNTHETIC",
+        "verification": "VERIFIED"
+      },
+      {
+        "id": "Wed-13:00",
+        "weekday": "Wed",
+        "start": "13:00",
+        "end": "13:55",
+        "provenance": "SYNTHETIC",
+        "verification": "VERIFIED"
+      },
+      {
+        "id": "Wed-14:00",
+        "weekday": "Wed",
+        "start": "14:00",
+        "end": "14:55",
+        "provenance": "SYNTHETIC",
+        "verification": "VERIFIED"
+      },
+      {
+        "id": "Wed-15:00",
+        "weekday": "Wed",
+        "start": "15:00",
+        "end": "15:55",
+        "provenance": "SYNTHETIC",
+        "verification": "VERIFIED"
+      },
+      {
+        "id": "Thu-09:00",
+        "weekday": "Thu",
+        "start": "09:00",
+        "end": "09:55",
+        "provenance": "SYNTHETIC",
+        "verification": "VERIFIED"
+      },
+      {
+        "id": "Thu-10:00",
+        "weekday": "Thu",
+        "start": "10:00",
+        "end": "10:55",
+        "provenance": "SYNTHETIC",
+        "verification": "VERIFIED"
+      },
+      {
+        "id": "Thu-11:00",
+        "weekday": "Thu",
+        "start": "11:00",
+        "end": "11:55",
+        "provenance": "SYNTHETIC",
+        "verification": "VERIFIED"
+      },
+      {
+        "id": "Thu-13:00",
+        "weekday": "Thu",
+        "start": "13:00",
+        "end": "13:55",
+        "provenance": "SYNTHETIC",
+        "verification": "VERIFIED"
+      },
+      {
+        "id": "Thu-14:00",
+        "weekday": "Thu",
+        "start": "14:00",
+        "end": "14:55",
+        "provenance": "SYNTHETIC",
+        "verification": "VERIFIED"
+      },
+      {
+        "id": "Thu-15:00",
+        "weekday": "Thu",
+        "start": "15:00",
+        "end": "15:55",
+        "provenance": "SYNTHETIC",
+        "verification": "VERIFIED"
+      },
+      {
+        "id": "Fri-09:00",
+        "weekday": "Fri",
+        "start": "09:00",
+        "end": "09:55",
+        "provenance": "SYNTHETIC",
+        "verification": "VERIFIED"
+      },
+      {
+        "id": "Fri-10:00",
+        "weekday": "Fri",
+        "start": "10:00",
+        "end": "10:55",
+        "provenance": "SYNTHETIC",
+        "verification": "VERIFIED"
+      },
+      {
+        "id": "Fri-11:00",
+        "weekday": "Fri",
+        "start": "11:00",
+        "end": "11:55",
+        "provenance": "SYNTHETIC",
+        "verification": "VERIFIED"
+      },
+      {
+        "id": "Fri-13:00",
+        "weekday": "Fri",
+        "start": "13:00",
+        "end": "13:55",
+        "provenance": "SYNTHETIC",
+        "verification": "VERIFIED"
+      },
+      {
+        "id": "Fri-14:00",
+        "weekday": "Fri",
+        "start": "14:00",
+        "end": "14:55",
+        "provenance": "SYNTHETIC",
+        "verification": "VERIFIED"
+      },
+      {
+        "id": "Fri-15:00",
+        "weekday": "Fri",
+        "start": "15:00",
+        "end": "15:55",
+        "provenance": "SYNTHETIC",
+        "verification": "VERIFIED"
+      }
+    ],
+    "teaching_period_ids": [
+      "Mon-09:00",
+      "Mon-10:00",
+      "Mon-11:00",
+      "Mon-13:00",
+      "Mon-14:00",
+      "Mon-15:00",
+      "Tue-09:00",
+      "Tue-10:00",
+      "Tue-11:00",
+      "Tue-13:00",
+      "Tue-14:00",
+      "Tue-15:00",
+      "Wed-09:00",
+      "Wed-10:00",
+      "Wed-11:00",
+      "Wed-13:00",
+      "Wed-14:00",
+      "Wed-15:00",
+      "Thu-09:00",
+      "Thu-10:00",
+      "Thu-11:00",
+      "Thu-13:00",
+      "Thu-14:00",
+      "Thu-15:00",
+      "Fri-09:00",
+      "Fri-10:00",
+      "Fri-11:00",
+      "Fri-13:00",
+      "Fri-14:00",
+      "Fri-15:00"
+    ],
+    "closures": [],
+    "provenance": "SYNTHETIC",
+    "verification": "VERIFIED"
+  },
+  "groups": [
+    {
+      "id": "BSCS-A",
+      "label": "BSCS · Section A",
+      "programme_id": "BSCS",
+      "semester": 3,
+      "size": 28,
+      "tags": [
+        "DAYTIME"
+      ],
+      "provenance": "SYNTHETIC",
+      "verification": "VERIFIED"
+    },
+    {
+      "id": "BSIT-A",
+      "label": "BSIT · Section A",
+      "programme_id": "BSIT",
+      "semester": 3,
+      "size": 24,
+      "tags": [
+        "DAYTIME"
+      ],
+      "provenance": "SYNTHETIC",
+      "verification": "VERIFIED"
+    },
+    {
+      "id": "BSAI-A",
+      "label": "BSAI · Section A",
+      "programme_id": "BSAI",
+      "semester": 3,
+      "size": 30,
+      "tags": [
+        "DAYTIME"
+      ],
+      "provenance": "SYNTHETIC",
+      "verification": "VERIFIED"
+    }
+  ],
+  "teachers": [
+    {
+      "id": "DEMO-LECT-1",
+      "label": "Demo Lecturer 1",
+      "identity": {
+        "group_id": "DEMO-LECT-1",
+        "status": "SYNTHETIC"
+      },
+      "availability": {
+        "default": "ALL_PERMITTED_SLOTS",
+        "unavailable_period_ids": [],
+        "provenance": "SYNTHETIC",
+        "verification": "VERIFIED"
+      },
+      "provenance": "SYNTHETIC",
+      "verification": "VERIFIED"
+    },
+    {
+      "id": "DEMO-LECT-2",
+      "label": "Demo Lecturer 2",
+      "identity": {
+        "group_id": "DEMO-LECT-2",
+        "status": "SYNTHETIC"
+      },
+      "availability": {
+        "default": "ALL_PERMITTED_SLOTS",
+        "unavailable_period_ids": [],
+        "provenance": "SYNTHETIC",
+        "verification": "VERIFIED"
+      },
+      "provenance": "SYNTHETIC",
+      "verification": "VERIFIED"
+    },
+    {
+      "id": "DEMO-LECT-3",
+      "label": "Demo Lecturer 3",
+      "identity": {
+        "group_id": "DEMO-LECT-3",
+        "status": "SYNTHETIC"
+      },
+      "availability": {
+        "default": "ALL_PERMITTED_SLOTS",
+        "unavailable_period_ids": [],
+        "provenance": "SYNTHETIC",
+        "verification": "VERIFIED"
+      },
+      "provenance": "SYNTHETIC",
+      "verification": "VERIFIED"
+    },
+    {
+      "id": "DEMO-LECT-4",
+      "label": "Demo Lecturer 4",
+      "identity": {
+        "group_id": "DEMO-LECT-4",
+        "status": "SYNTHETIC"
+      },
+      "availability": {
+        "default": "ALL_PERMITTED_SLOTS",
+        "unavailable_period_ids": [],
+        "provenance": "SYNTHETIC",
+        "verification": "VERIFIED"
+      },
+      "provenance": "SYNTHETIC",
+      "verification": "VERIFIED"
+    },
+    {
+      "id": "DEMO-LECT-5",
+      "label": "Demo Lecturer 5",
+      "identity": {
+        "group_id": "DEMO-LECT-5",
+        "status": "SYNTHETIC"
+      },
+      "availability": {
+        "default": "ALL_PERMITTED_SLOTS",
+        "unavailable_period_ids": [],
+        "provenance": "SYNTHETIC",
+        "verification": "VERIFIED"
+      },
+      "provenance": "SYNTHETIC",
+      "verification": "VERIFIED"
+    },
+    {
+      "id": "DEMO-LECT-6",
+      "label": "Demo Lecturer 6",
+      "identity": {
+        "group_id": "DEMO-LECT-6",
+        "status": "SYNTHETIC"
+      },
+      "availability": {
+        "default": "ALL_PERMITTED_SLOTS",
+        "unavailable_period_ids": [],
+        "provenance": "SYNTHETIC",
+        "verification": "VERIFIED"
+      },
+      "provenance": "SYNTHETIC",
+      "verification": "VERIFIED"
+    }
+  ],
+  "rooms": [
+    {
+      "code": "HALL-A",
+      "kind": "LECTURE",
+      "room_types": [
+        "LECTURE"
+      ],
+      "kind_confirmed": true,
+      "kind_verification": "VERIFIED",
+      "capacity": 44,
+      "capacity_provenance": "SYNTHETIC",
+      "capacity_verification": "VERIFIED",
+      "availability": {
+        "default": "ALL_PERMITTED_SLOTS",
+        "unavailable_period_ids": [],
+        "provenance": "SYNTHETIC",
+        "verification": "VERIFIED"
+      },
+      "provenance": "SYNTHETIC",
+      "verification": "VERIFIED"
+    },
+    {
+      "code": "HALL-B",
+      "kind": "LECTURE",
+      "room_types": [
+        "LECTURE"
+      ],
+      "kind_confirmed": true,
+      "kind_verification": "VERIFIED",
+      "capacity": 36,
+      "capacity_provenance": "SYNTHETIC",
+      "capacity_verification": "VERIFIED",
+      "availability": {
+        "default": "ALL_PERMITTED_SLOTS",
+        "unavailable_period_ids": [],
+        "provenance": "SYNTHETIC",
+        "verification": "VERIFIED"
+      },
+      "provenance": "SYNTHETIC",
+      "verification": "VERIFIED"
+    },
+    {
+      "code": "LAB-A",
+      "kind": "LAB",
+      "room_types": [
+        "LAB"
+      ],
+      "kind_confirmed": true,
+      "kind_verification": "VERIFIED",
+      "capacity": 32,
+      "capacity_provenance": "SYNTHETIC",
+      "capacity_verification": "VERIFIED",
+      "availability": {
+        "default": "ALL_PERMITTED_SLOTS",
+        "unavailable_period_ids": [],
+        "provenance": "SYNTHETIC",
+        "verification": "UNKNOWN"
+      },
+      "provenance": "SYNTHETIC",
+      "verification": "VERIFIED"
+    }
+  ],
+  "courses": [
+    {
+      "id": "CS210",
+      "code": "DEMO CS210",
+      "title": "Data Structures",
+      "components": [
+        {
+          "id": "CS210-L",
+          "title": "Data Structures",
+          "type": "LECTURE",
+          "credit_hours": 3,
+          "provenance": "SYNTHETIC",
+          "verification": "VERIFIED"
+        },
+        {
+          "id": "CS210-P",
+          "title": "Data Structures Lab",
+          "type": "LAB",
+          "credit_hours": 1,
+          "provenance": "SYNTHETIC",
+          "verification": "VERIFIED"
+        }
+      ],
+      "provenance": "SYNTHETIC",
+      "verification": "VERIFIED"
+    },
+    {
+      "id": "CS220",
+      "code": "DEMO CS220",
+      "title": "Computer Organization",
+      "components": [
+        {
+          "id": "CS220-L",
+          "title": "Computer Organization",
+          "type": "LECTURE",
+          "credit_hours": 2,
+          "provenance": "SYNTHETIC",
+          "verification": "VERIFIED"
+        }
+      ],
+      "provenance": "SYNTHETIC",
+      "verification": "VERIFIED"
+    },
+    {
+      "id": "MA210",
+      "code": "DEMO MA210",
+      "title": "Discrete Structures",
+      "components": [
+        {
+          "id": "MA210-L",
+          "title": "Discrete Structures",
+          "type": "LECTURE",
+          "credit_hours": 3,
+          "provenance": "SYNTHETIC",
+          "verification": "VERIFIED"
+        }
+      ],
+      "provenance": "SYNTHETIC",
+      "verification": "VERIFIED"
+    },
+    {
+      "id": "IT210",
+      "code": "DEMO IT210",
+      "title": "Network Fundamentals",
+      "components": [
+        {
+          "id": "IT210-L",
+          "title": "Network Fundamentals",
+          "type": "LECTURE",
+          "credit_hours": 3,
+          "provenance": "SYNTHETIC",
+          "verification": "VERIFIED"
+        },
+        {
+          "id": "IT210-P",
+          "title": "Network Fundamentals Lab",
+          "type": "LAB",
+          "credit_hours": 1,
+          "provenance": "SYNTHETIC",
+          "verification": "VERIFIED"
+        }
+      ],
+      "provenance": "SYNTHETIC",
+      "verification": "VERIFIED"
+    },
+    {
+      "id": "IT220",
+      "code": "DEMO IT220",
+      "title": "Web Design",
+      "components": [
+        {
+          "id": "IT220-L",
+          "title": "Web Design",
+          "type": "LECTURE",
+          "credit_hours": 2,
+          "provenance": "SYNTHETIC",
+          "verification": "VERIFIED"
+        },
+        {
+          "id": "IT220-P",
+          "title": "Web Design Lab",
+          "type": "LAB",
+          "credit_hours": 1,
+          "provenance": "SYNTHETIC",
+          "verification": "VERIFIED"
+        }
+      ],
+      "provenance": "SYNTHETIC",
+      "verification": "VERIFIED"
+    },
+    {
+      "id": "IT230",
+      "code": "DEMO IT230",
+      "title": "Systems Administration",
+      "components": [
+        {
+          "id": "IT230-L",
+          "title": "Systems Administration",
+          "type": "LECTURE",
+          "credit_hours": 3,
+          "provenance": "SYNTHETIC",
+          "verification": "VERIFIED"
+        }
+      ],
+      "provenance": "SYNTHETIC",
+      "verification": "VERIFIED"
+    },
+    {
+      "id": "AI210",
+      "code": "DEMO AI210",
+      "title": "Machine Learning Concepts",
+      "components": [
+        {
+          "id": "AI210-L",
+          "title": "Machine Learning Concepts",
+          "type": "LECTURE",
+          "credit_hours": 3,
+          "provenance": "SYNTHETIC",
+          "verification": "VERIFIED"
+        },
+        {
+          "id": "AI210-P",
+          "title": "Machine Learning Concepts Lab",
+          "type": "LAB",
+          "credit_hours": 1,
+          "provenance": "SYNTHETIC",
+          "verification": "VERIFIED"
+        }
+      ],
+      "provenance": "SYNTHETIC",
+      "verification": "VERIFIED"
+    },
+    {
+      "id": "AI220",
+      "code": "DEMO AI220",
+      "title": "Intelligent Systems",
+      "components": [
+        {
+          "id": "AI220-L",
+          "title": "Intelligent Systems",
+          "type": "LECTURE",
+          "credit_hours": 2,
+          "provenance": "SYNTHETIC",
+          "verification": "VERIFIED"
+        }
+      ],
+      "provenance": "SYNTHETIC",
+      "verification": "VERIFIED"
+    },
+    {
+      "id": "MA220",
+      "code": "DEMO MA220",
+      "title": "Applied Statistics",
+      "components": [
+        {
+          "id": "MA220-L",
+          "title": "Applied Statistics",
+          "type": "LECTURE",
+          "credit_hours": 3,
+          "provenance": "SYNTHETIC",
+          "verification": "VERIFIED"
+        }
+      ],
+      "provenance": "SYNTHETIC",
+      "verification": "VERIFIED"
+    }
+  ],
+  "offerings": [
+    {
+      "id": "O-CS210-L",
+      "course_id": "CS210",
+      "course_code": "DEMO CS210",
+      "title": "Data Structures",
+      "component_id": "CS210-L",
+      "component_type": "LECTURE",
+      "credit_hours": 3,
+      "group_id": "BSCS-A",
+      "teacher_id": "DEMO-LECT-1",
+      "sessions": [
+        1,
+        2
+      ],
+      "contact_provenance": "SYNTHETIC",
+      "contact_verification": "VERIFIED",
+      "provenance": "SYNTHETIC",
+      "verification": "VERIFIED"
+    },
+    {
+      "id": "O-CS210-P",
+      "course_id": "CS210",
+      "course_code": "DEMO CS210",
+      "title": "Data Structures Lab",
+      "component_id": "CS210-P",
+      "component_type": "LAB",
+      "credit_hours": 1,
+      "group_id": "BSCS-A",
+      "teacher_id": "DEMO-LECT-1",
+      "sessions": [
+        3
+      ],
+      "contact_provenance": "SYNTHETIC",
+      "contact_verification": "VERIFIED",
+      "provenance": "SYNTHETIC",
+      "verification": "VERIFIED"
+    },
+    {
+      "id": "O-CS220-L",
+      "course_id": "CS220",
+      "course_code": "DEMO CS220",
+      "title": "Computer Organization",
+      "component_id": "CS220-L",
+      "component_type": "LECTURE",
+      "credit_hours": 2,
+      "group_id": "BSCS-A",
+      "teacher_id": "DEMO-LECT-2",
+      "sessions": [
+        2
+      ],
+      "contact_provenance": "SYNTHETIC",
+      "contact_verification": "VERIFIED",
+      "provenance": "SYNTHETIC",
+      "verification": "VERIFIED"
+    },
+    {
+      "id": "O-MA210-L",
+      "course_id": "MA210",
+      "course_code": "DEMO MA210",
+      "title": "Discrete Structures",
+      "component_id": "MA210-L",
+      "component_type": "LECTURE",
+      "credit_hours": 3,
+      "group_id": "BSCS-A",
+      "teacher_id": "DEMO-LECT-4",
+      "sessions": [
+        1,
+        2
+      ],
+      "contact_provenance": "SYNTHETIC",
+      "contact_verification": "VERIFIED",
+      "provenance": "SYNTHETIC",
+      "verification": "VERIFIED"
+    },
+    {
+      "id": "O-IT210-L",
+      "course_id": "IT210",
+      "course_code": "DEMO IT210",
+      "title": "Network Fundamentals",
+      "component_id": "IT210-L",
+      "component_type": "LECTURE",
+      "credit_hours": 3,
+      "group_id": "BSIT-A",
+      "teacher_id": "DEMO-LECT-2",
+      "sessions": [
+        1,
+        2
+      ],
+      "contact_provenance": "SYNTHETIC",
+      "contact_verification": "VERIFIED",
+      "provenance": "SYNTHETIC",
+      "verification": "VERIFIED"
+    },
+    {
+      "id": "O-IT210-P",
+      "course_id": "IT210",
+      "course_code": "DEMO IT210",
+      "title": "Network Fundamentals Lab",
+      "component_id": "IT210-P",
+      "component_type": "LAB",
+      "credit_hours": 1,
+      "group_id": "BSIT-A",
+      "teacher_id": "DEMO-LECT-2",
+      "sessions": [
+        3
+      ],
+      "contact_provenance": "SYNTHETIC",
+      "contact_verification": "VERIFIED",
+      "provenance": "SYNTHETIC",
+      "verification": "VERIFIED"
+    },
+    {
+      "id": "O-IT220-L",
+      "course_id": "IT220",
+      "course_code": "DEMO IT220",
+      "title": "Web Design",
+      "component_id": "IT220-L",
+      "component_type": "LECTURE",
+      "credit_hours": 2,
+      "group_id": "BSIT-A",
+      "teacher_id": "DEMO-LECT-3",
+      "sessions": [
+        2
+      ],
+      "contact_provenance": "SYNTHETIC",
+      "contact_verification": "VERIFIED",
+      "provenance": "SYNTHETIC",
+      "verification": "VERIFIED"
+    },
+    {
+      "id": "O-IT220-P",
+      "course_id": "IT220",
+      "course_code": "DEMO IT220",
+      "title": "Web Design Lab",
+      "component_id": "IT220-P",
+      "component_type": "LAB",
+      "credit_hours": 1,
+      "group_id": "BSIT-A",
+      "teacher_id": "DEMO-LECT-3",
+      "sessions": [
+        2
+      ],
+      "contact_provenance": "SYNTHETIC",
+      "contact_verification": "VERIFIED",
+      "provenance": "SYNTHETIC",
+      "verification": "VERIFIED"
+    },
+    {
+      "id": "O-IT230-L",
+      "course_id": "IT230",
+      "course_code": "DEMO IT230",
+      "title": "Systems Administration",
+      "component_id": "IT230-L",
+      "component_type": "LECTURE",
+      "credit_hours": 3,
+      "group_id": "BSIT-A",
+      "teacher_id": "DEMO-LECT-5",
+      "sessions": [
+        1,
+        2
+      ],
+      "contact_provenance": "SYNTHETIC",
+      "contact_verification": "VERIFIED",
+      "provenance": "SYNTHETIC",
+      "verification": "VERIFIED"
+    },
+    {
+      "id": "O-AI210-L",
+      "course_id": "AI210",
+      "course_code": "DEMO AI210",
+      "title": "Machine Learning Concepts",
+      "component_id": "AI210-L",
+      "component_type": "LECTURE",
+      "credit_hours": 3,
+      "group_id": "BSAI-A",
+      "teacher_id": "DEMO-LECT-1",
+      "sessions": [
+        1,
+        2
+      ],
+      "contact_provenance": "SYNTHETIC",
+      "contact_verification": "VERIFIED",
+      "provenance": "SYNTHETIC",
+      "verification": "VERIFIED"
+    },
+    {
+      "id": "O-AI210-P",
+      "course_id": "AI210",
+      "course_code": "DEMO AI210",
+      "title": "Machine Learning Concepts Lab",
+      "component_id": "AI210-P",
+      "component_type": "LAB",
+      "credit_hours": 1,
+      "group_id": "BSAI-A",
+      "teacher_id": "DEMO-LECT-1",
+      "sessions": [
+        3
+      ],
+      "contact_provenance": "SYNTHETIC",
+      "contact_verification": "VERIFIED",
+      "provenance": "SYNTHETIC",
+      "verification": "VERIFIED"
+    },
+    {
+      "id": "O-AI220-L",
+      "course_id": "AI220",
+      "course_code": "DEMO AI220",
+      "title": "Intelligent Systems",
+      "component_id": "AI220-L",
+      "component_type": "LECTURE",
+      "credit_hours": 2,
+      "group_id": "BSAI-A",
+      "teacher_id": "DEMO-LECT-6",
+      "sessions": [
+        2
+      ],
+      "contact_provenance": "SYNTHETIC",
+      "contact_verification": "VERIFIED",
+      "provenance": "SYNTHETIC",
+      "verification": "VERIFIED"
+    },
+    {
+      "id": "O-MA220-L",
+      "course_id": "MA220",
+      "course_code": "DEMO MA220",
+      "title": "Applied Statistics",
+      "component_id": "MA220-L",
+      "component_type": "LECTURE",
+      "credit_hours": 3,
+      "group_id": "BSAI-A",
+      "teacher_id": "DEMO-LECT-4",
+      "sessions": [
+        1,
+        2
+      ],
+      "contact_provenance": "SYNTHETIC",
+      "contact_verification": "VERIFIED",
+      "provenance": "SYNTHETIC",
+      "verification": "VERIFIED"
+    }
+  ],
+  "baseline": [
+    {
+      "offering_id": "O-CS210-L",
+      "session_index": 1,
+      "period_id": "Thu-15:00",
+      "weekday": "Thu",
+      "start": "15:00",
+      "end": "15:55",
+      "room_code": "HALL-B",
+      "provenance": "SYNTHETIC",
+      "verification": "VERIFIED"
+    },
+    {
+      "offering_id": "O-CS210-L",
+      "session_index": 2,
+      "period_id": "Fri-09:00",
+      "weekday": "Fri",
+      "start": "09:00",
+      "end": "10:55",
+      "room_code": "HALL-B",
+      "provenance": "SYNTHETIC",
+      "verification": "VERIFIED"
+    },
+    {
+      "offering_id": "O-CS210-P",
+      "session_index": 1,
+      "period_id": "Tue-13:00",
+      "weekday": "Tue",
+      "start": "13:00",
+      "end": "15:55",
+      "room_code": "LAB-A",
+      "provenance": "SYNTHETIC",
+      "verification": "VERIFIED"
+    },
+    {
+      "offering_id": "O-CS220-L",
+      "session_index": 1,
+      "period_id": "Tue-09:00",
+      "weekday": "Tue",
+      "start": "09:00",
+      "end": "10:55",
+      "room_code": "HALL-A",
+      "provenance": "SYNTHETIC",
+      "verification": "VERIFIED"
+    },
+    {
+      "offering_id": "O-MA210-L",
+      "session_index": 1,
+      "period_id": "Fri-11:00",
+      "weekday": "Fri",
+      "start": "11:00",
+      "end": "11:55",
+      "room_code": "HALL-A",
+      "provenance": "SYNTHETIC",
+      "verification": "VERIFIED"
+    },
+    {
+      "offering_id": "O-MA210-L",
+      "session_index": 2,
+      "period_id": "Mon-13:00",
+      "weekday": "Mon",
+      "start": "13:00",
+      "end": "14:55",
+      "room_code": "HALL-B",
+      "provenance": "SYNTHETIC",
+      "verification": "VERIFIED"
+    },
+    {
+      "offering_id": "O-IT210-L",
+      "session_index": 1,
+      "period_id": "Tue-13:00",
+      "weekday": "Tue",
+      "start": "13:00",
+      "end": "13:55",
+      "room_code": "HALL-B",
+      "provenance": "SYNTHETIC",
+      "verification": "VERIFIED"
+    },
+    {
+      "offering_id": "O-IT210-L",
+      "session_index": 2,
+      "period_id": "Fri-13:00",
+      "weekday": "Fri",
+      "start": "13:00",
+      "end": "14:55",
+      "room_code": "HALL-A",
+      "provenance": "SYNTHETIC",
+      "verification": "VERIFIED"
+    },
+    {
+      "offering_id": "O-IT210-P",
+      "session_index": 1,
+      "period_id": "Thu-09:00",
+      "weekday": "Thu",
+      "start": "09:00",
+      "end": "11:55",
+      "room_code": "LAB-A",
+      "provenance": "SYNTHETIC",
+      "verification": "VERIFIED"
+    },
+    {
+      "offering_id": "O-IT220-L",
+      "session_index": 1,
+      "period_id": "Mon-09:00",
+      "weekday": "Mon",
+      "start": "09:00",
+      "end": "10:55",
+      "room_code": "HALL-A",
+      "provenance": "SYNTHETIC",
+      "verification": "VERIFIED"
+    },
+    {
+      "offering_id": "O-IT220-P",
+      "session_index": 1,
+      "period_id": "Wed-14:00",
+      "weekday": "Wed",
+      "start": "14:00",
+      "end": "15:55",
+      "room_code": "LAB-A",
+      "provenance": "SYNTHETIC",
+      "verification": "VERIFIED"
+    },
+    {
+      "offering_id": "O-IT230-L",
+      "session_index": 1,
+      "period_id": "Mon-14:00",
+      "weekday": "Mon",
+      "start": "14:00",
+      "end": "14:55",
+      "room_code": "HALL-A",
+      "provenance": "SYNTHETIC",
+      "verification": "VERIFIED"
+    },
+    {
+      "offering_id": "O-IT230-L",
+      "session_index": 2,
+      "period_id": "Thu-14:00",
+      "weekday": "Thu",
+      "start": "14:00",
+      "end": "15:55",
+      "room_code": "HALL-A",
+      "provenance": "SYNTHETIC",
+      "verification": "VERIFIED"
+    },
+    {
+      "offering_id": "O-AI210-L",
+      "session_index": 1,
+      "period_id": "Tue-09:00",
+      "weekday": "Tue",
+      "start": "09:00",
+      "end": "09:55",
+      "room_code": "HALL-B",
+      "provenance": "SYNTHETIC",
+      "verification": "VERIFIED"
+    },
+    {
+      "offering_id": "O-AI210-L",
+      "session_index": 2,
+      "period_id": "Fri-13:00",
+      "weekday": "Fri",
+      "start": "13:00",
+      "end": "14:55",
+      "room_code": "HALL-B",
+      "provenance": "SYNTHETIC",
+      "verification": "VERIFIED"
+    },
+    {
+      "offering_id": "O-AI210-P",
+      "session_index": 1,
+      "period_id": "Mon-13:00",
+      "weekday": "Mon",
+      "start": "13:00",
+      "end": "15:55",
+      "room_code": "LAB-A",
+      "provenance": "SYNTHETIC",
+      "verification": "VERIFIED"
+    },
+    {
+      "offering_id": "O-AI220-L",
+      "session_index": 1,
+      "period_id": "Wed-09:00",
+      "weekday": "Wed",
+      "start": "09:00",
+      "end": "10:55",
+      "room_code": "HALL-B",
+      "provenance": "SYNTHETIC",
+      "verification": "VERIFIED"
+    },
+    {
+      "offering_id": "O-MA220-L",
+      "session_index": 1,
+      "period_id": "Mon-09:00",
+      "weekday": "Mon",
+      "start": "09:00",
+      "end": "09:55",
+      "room_code": "HALL-B",
+      "provenance": "SYNTHETIC",
+      "verification": "VERIFIED"
+    },
+    {
+      "offering_id": "O-MA220-L",
+      "session_index": 2,
+      "period_id": "Wed-14:00",
+      "weekday": "Wed",
+      "start": "14:00",
+      "end": "15:55",
+      "room_code": "HALL-B",
+      "provenance": "SYNTHETIC",
+      "verification": "VERIFIED"
+    }
+  ],
+  "provenance": {
+    "source_classification": "SYNTHETIC",
+    "dataset": "public-demo",
+    "description": "Fictional courses, instructors, and timetable."
+  },
+  "quality": {
+    "experimental": true,
+    "calendar_verification": "VERIFIED"
+  }
+}

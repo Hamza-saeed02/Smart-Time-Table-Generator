@@ -1,0 +1,76 @@
+{
+  "schema_version": "2.0",
+  "institution": {
+    "id": "university-b",
+    "name": "University B",
+    "timezone": "UTC"
+  },
+  "term": {
+    "id": "spring-2027",
+    "label": "Spring 2027"
+  },
+  "calendar": {
+    "period_start_spacing_minutes": 100,
+    "single_period_elapsed_minutes": 90,
+    "teaching_period_ids": [
+      "Mon-09:00", "Mon-10:40", "Mon-13:00",
+      "Tue-09:00", "Tue-10:40", "Tue-13:00",
+      "Wed-09:00", "Wed-10:40", "Wed-13:00",
+      "Thu-09:00", "Thu-10:40", "Thu-13:00"
+    ],
+    "periods": [
+      {"id": "Mon-09:00", "weekday": "Mon", "start": "09:00", "end": "10:30", "allowed_group_tags": [], "provenance": "SYNTHETIC", "verification": "VERIFIED"},
+      {"id": "Mon-10:40", "weekday": "Mon", "start": "10:40", "end": "12:10", "allowed_group_tags": [], "provenance": "SYNTHETIC", "verification": "VERIFIED"},
+      {"id": "Mon-13:00", "weekday": "Mon", "start": "13:00", "end": "14:30", "allowed_group_tags": ["EVENING"], "provenance": "SYNTHETIC", "verification": "VERIFIED"},
+      {"id": "Tue-09:00", "weekday": "Tue", "start": "09:00", "end": "10:30", "allowed_group_tags": [], "provenance": "SYNTHETIC", "verification": "VERIFIED"},
+      {"id": "Tue-10:40", "weekday": "Tue", "start": "10:40", "end": "12:10", "allowed_group_tags": [], "provenance": "SYNTHETIC", "verification": "VERIFIED"},
+      {"id": "Tue-13:00", "weekday": "Tue", "start": "13:00", "end": "14:30", "allowed_group_tags": ["EVENING"], "provenance": "SYNTHETIC", "verification": "VERIFIED"},
+      {"id": "Wed-09:00", "weekday": "Wed", "start": "09:00", "end": "10:30", "allowed_group_tags": [], "provenance": "SYNTHETIC", "verification": "VERIFIED"},
+      {"id": "Wed-10:40", "weekday": "Wed", "start": "10:40", "end": "12:10", "allowed_group_tags": [], "provenance": "SYNTHETIC", "verification": "VERIFIED"},
+      {"id": "Wed-13:00", "weekday": "Wed", "start": "13:00", "end": "14:30", "allowed_group_tags": ["EVENING"], "provenance": "SYNTHETIC", "verification": "VERIFIED"},
+      {"id": "Thu-09:00", "weekday": "Thu", "start": "09:00", "end": "10:30", "allowed_group_tags": [], "provenance": "SYNTHETIC", "verification": "VERIFIED"},
+      {"id": "Thu-10:40", "weekday": "Thu", "start": "10:40", "end": "12:10", "allowed_group_tags": [], "provenance": "SYNTHETIC", "verification": "VERIFIED"},
+      {"id": "Thu-13:00", "weekday": "Thu", "start": "13:00", "end": "14:30", "allowed_group_tags": ["EVENING"], "provenance": "SYNTHETIC", "verification": "VERIFIED"}
+    ],
+    "closures": [],
+    "provenance": "SYNTHETIC",
+    "verification": "VERIFIED",
+    "quality": {"verification": "VERIFIED"}
+  },
+  "rooms": [
+    {"code": "HALL-1", "kind": "LECTURE", "room_types": ["LECTURE"], "kind_confirmed": true, "kind_verification": "VERIFIED", "capacity": 40, "capacity_provenance": "SYNTHETIC", "capacity_verification": "VERIFIED", "availability": {"provenance": "SYNTHETIC", "verification": "VERIFIED", "default": "ALL_PERMITTED_SLOTS", "unavailable_period_ids": []}, "provenance": "SYNTHETIC", "verification": "VERIFIED"},
+    {"code": "TUT-1", "kind": "TUTORIAL", "room_types": ["TUTORIAL"], "kind_confirmed": true, "kind_verification": "VERIFIED", "capacity": 20, "capacity_provenance": "SYNTHETIC", "capacity_verification": "VERIFIED", "availability": {"provenance": "SYNTHETIC", "verification": "VERIFIED", "default": "ALL_PERMITTED_SLOTS", "unavailable_period_ids": []}, "provenance": "SYNTHETIC", "verification": "VERIFIED"},
+    {"code": "LAB-X", "kind": "LAB", "room_types": ["LAB"], "kind_confirmed": true, "kind_verification": "VERIFIED", "capacity": 25, "capacity_provenance": "SYNTHETIC", "capacity_verification": "VERIFIED", "availability": {"provenance": "SYNTHETIC", "verification": "VERIFIED", "default": "ALL_PERMITTED_SLOTS", "unavailable_period_ids": []}, "provenance": "SYNTHETIC", "verification": "VERIFIED"}
+  ],
+  "groups": [
+    {"id": "GROUP-A", "label": "Year 2 Term 1 - Section A", "programme_id": "BSIT", "curriculum_version_id": "BSIT-2027", "semester": 3, "size": 18, "tags": ["REGULAR"], "provenance": "SYNTHETIC", "verification": "VERIFIED"},
+    {"id": "GROUP-B", "label": "Year 2 Term 1 - Evening", "programme_id": "BSIT", "curriculum_version_id": "BSIT-2027", "semester": 3, "size": 12, "tags": ["EVENING"], "provenance": "SYNTHETIC", "verification": "VERIFIED"}
+  ],
+  "teachers": [
+    {"id": "LECT-A", "label": "Lecturer A", "identity": {"group_id": "LECT-A", "status": "CONFIRMED"}, "availability": {"provenance": "SYNTHETIC", "verification": "VERIFIED", "default": "ALL_PERMITTED_SLOTS", "unavailable_period_ids": []}, "provenance": "SYNTHETIC", "verification": "VERIFIED"},
+    {"id": "LECT-B", "label": "Lecturer B", "identity": {"group_id": "LECT-B", "status": "CONFIRMED"}, "availability": {"provenance": "SYNTHETIC", "verification": "VERIFIED", "default": "ALL_PERMITTED_SLOTS", "unavailable_period_ids": []}, "provenance": "SYNTHETIC", "verification": "VERIFIED"}
+  ],
+  "courses": [
+    {"id": "IT101", "code": "IT 101", "title": "Foundations of Computing", "provenance": "SYNTHETIC", "verification": "VERIFIED", "components": [
+      {"id": "IT101-L", "type": "LECTURE", "title": "Foundations of Computing", "credit_hours": 3, "provenance": "SYNTHETIC", "verification": "VERIFIED"},
+      {"id": "IT101-P", "type": "LAB", "title": "Foundations of Computing Lab", "credit_hours": 1, "provenance": "SYNTHETIC", "verification": "VERIFIED"}
+    ]},
+    {"id": "MA101", "code": "MA 101", "title": "Discrete Mathematics", "provenance": "SYNTHETIC", "verification": "VERIFIED", "components": [
+      {"id": "MA101-L", "type": "LECTURE", "title": "Discrete Mathematics", "credit_hours": 3, "provenance": "SYNTHETIC", "verification": "VERIFIED"}
+    ]}
+  ],
+  "offerings": [
+    {"id": "O-LEC-A", "course_id": "IT101", "course_code": "IT 101", "title": "Foundations of Computing", "component_id": "IT101-L", "component_type": "LECTURE", "credit_hours": 3, "group_id": "GROUP-A", "teacher_id": "LECT-A", "sessions": [2], "unresolved_reason": null, "contact_provenance": "SYNTHETIC", "contact_verification": "VERIFIED", "elective": null, "provenance": "SYNTHETIC", "verification": "VERIFIED"},
+    {"id": "O-LAB-A", "course_id": "IT101", "course_code": "IT 101", "title": "Foundations of Computing Lab", "component_id": "IT101-P", "component_type": "LAB", "credit_hours": 1, "group_id": "GROUP-A", "teacher_id": "LECT-A", "sessions": [1], "unresolved_reason": null, "contact_provenance": "SYNTHETIC", "contact_verification": "VERIFIED", "elective": null, "provenance": "SYNTHETIC", "verification": "VERIFIED"},
+    {"id": "O-LEC-B", "course_id": "MA101", "course_code": "MA 101", "title": "Discrete Mathematics", "component_id": "MA101-L", "component_type": "LECTURE", "credit_hours": 3, "group_id": "GROUP-B", "teacher_id": "LECT-B", "sessions": [1], "unresolved_reason": null, "contact_provenance": "SYNTHETIC", "contact_verification": "VERIFIED", "elective": null, "provenance": "SYNTHETIC", "verification": "VERIFIED"}
+  ],
+  "baseline": [],
+  "provenance": {
+    "source_classification": "SYNTHETIC",
+    "dataset": "university-b-acceptance-fixture"
+  },
+  "quality": {
+    "experimental": true,
+    "calendar_verification": "VERIFIED"
+  }
+}

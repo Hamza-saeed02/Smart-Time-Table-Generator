@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Smart Time Table Generator</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a href="#run" class="brand" id="brand">Smart Time Table Generator<span>University scheduling</span></a>
+      <nav aria-label="Main navigation">
+        <button type="button" class="nav-link current" id="nav-run" aria-current="page">Run</button>
+        <button type="button" class="nav-link" id="nav-profiles">Profiles</button>
+        <button type="button" class="nav-link" id="nav-comparison">Algorithm Comparison Lab</button>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+    <section id="run-screen" aria-labelledby="run-heading">
+      <header class="hero">
+        <div><p class="eyebrow">Scheduling workspace</p><h1 id="run-heading">Build a timetable</h1>
+          <p>Schedule all modelled programmes together, or keep confirmed external bookings fixed while scheduling one programme.</p></div>
+        <div class="context"><span>ACTIVE PROFILE</span><strong id="profile-context">Loading…</strong><small id="profile-revision"></small></div>
+      </header>
+      <div class="workspace">
+        <form id="run-form" class="panel" aria-label="Generate or repair a timetable">
+          <div class="section-heading"><div><p class="eyebrow">01 · SETUP</p><h2>Run settings</h2></div></div>
+          <div class="fields">
+            <label>Programme<select id="programme" required></select></label>
+            <label>Semester<select id="semester" required></select></label>
+            <label>Section<select id="section" required></select></label>
+            <label>Algorithm<select id="algorithm">
+              <option value="initial">Initial scheduler</option>
+              <option value="ga">Genetic Algorithm (GA)</option>
+              <option value="sa">Simulated Annealing (SA)</option>
+            </select></label>
+            <label id="scope-control" hidden>Scheduling scope<select id="schedule-scope">
+              <option value="term">Full term (all modelled programmes)</option>
+              <option value="programme">Selected programme only</option>
+            </select></label>
+          </div>
+          <p id="scope-note" class="hint" hidden>Only the selected programme's classes move. Confirmed external bookings stay fixed; missing or unconfirmed bookings produce warnings.</p>
+          <fieldset id="starting-method" class="starting-method">
+            <legend>Starting Method</legend>
+            <label class="starting-choice">
+              <input id="starting-reference" type="radio" name="starting-method" value="reference" checked>
+              <span>Use Existing Timetable as Reference<small>Start with the institution's existing timetable and optimize it.</small></span>
+            </label>
+            <label class="starting-choice">
+              <input id="starting-scratch" type="radio" name="starting-method" value="scratch">
+              <span>Generate From Scratch<small>Build a new timetable without using existing placements.</small></span>
+            </label>
+            <p id="starting-method-note" class="hint" hidden>This term has no published timetable yet.</p>
+          </fieldset>
+          <details class="settings">
+            <summary>Calendar and optimization settings</summary>
+            <div class="fields">
+              <label>Week of (Monday)<input id="week-of" type="date"></label>
+              <label data-search hidden>Random seed<input id="seed" type="number" value="42" min="0" max="4294967295" step="1"></label>
+              <label data-search hidden>Candidate budget<input id="candidate-budget" type="number" value="152" min="0" max="5000" step="1"></label>
+              <label data-ga hidden>Population<input id="population" type="number" value="10" min="2" max="60" step="1"></label>
+              <label data-ga hidden>Mutation rate<input id="mutation" type="number" value="0.45" min="0" max="1" step="any"></label>
+              <label data-sa hidden>Temperature<input id="temperature" type="number" value="1" min="0.000001" step="any"></label>
+              <label data-sa hidden>Cooling rate<input id="cooling" type="number" value="0.96" min="0" max="1" step="any"></label>
+            </div>
+            <p class="hint">Leave the date blank for a weekly template. Set weights to zero to turn off individual soft penalties.</p>
+            <p id="student-policy-summary" class="hint"></p>
+            <div id="weight-fields" class="fields"></div>
+          </details>
+          <div class="actions"><button type="submit" class="primary" id="generate" value="generate">Generate timetable</button></div>
+          <details id="repair-settings" class="settings">
+            <summary>Repair an existing timetable</summary>
+            <p class="hint">Start from the published timetable or a saved revision. The solver prioritizes preserving existing meetings.</p>
+            <div class="fields">
+              <label>Baseline<select id="baseline"></select></label>
+              <label>Exception<select id="exception-kind"><option value="">None</option><option value="teacher">Teacher unavailable</option><option value="room">Room closed</option></select></label>
+              <label data-exception hidden>Teacher or room<select id="exception-id"></select></label>
+              <label data-exception hidden>Unavailable period<select id="exception-period"></select></label>
+            </div>
+            <button type="submit" class="secondary" id="repair" value="repair">Repair timetable</button>
+          </details>
+        </form>
+        <aside class="panel revisions" aria-labelledby="revision-heading">
+          <p class="eyebrow">02 · HISTORY</p><h2 id="revision-heading">Saved timetables</h2>
+          <p class="hint">Open a snapshot or use it as a baseline for a new revision.</p>
+          <label>Revision<select id="revision-list"></select></label>
+          <div class="actions"><button type="button" class="secondary" id="load-revision">Load revision</button></div>
+          <form id="save-form" hidden>
+            <label>Save this result as<input id="revision-name" maxlength="100" required placeholder="e.g. Fall 2026 pilot timetable"></label>
+            <button type="submit" class="secondary">Save revision</button>
+          </form>
+        </aside>
+      </div>
+      <section id="results" class="panel results" aria-live="polite" hidden>
+        <div class="section-heading">
+          <div><p class="eyebrow">03 · RESULTS</p><h2 id="result-title">Timetable</h2><p class="hint" id="result-meta"></p></div>
+          <a class="button secondary" id="export" download="timetable.csv" hidden>Export CSV</a>
+        </div>
+        <div class="metrics" id="metrics"></div>
+        <p class="hint" id="initialization-summary"></p>
+        <p class="hint" id="comparison-summary"></p>
+        <div class="fields schedule-filters" id="filters" hidden>
+          <label>Section view<select id="filter-group"></select></label>
+          <label>Teacher view<select id="filter-teacher"></select></label>
+        </div>
+        <div id="schedule" class="schedule" aria-label="Timetable grouped by day"></div>
+        <details id="room-capacity-panel" class="settings" hidden><summary>Lab capacity and programme coverage</summary><div id="room-capacity"></div></details>
+        <details id="validation-panel" class="settings"><summary>Validation, conflicts and changes</summary><div id="validation"></div></details>
+        <details id="score-panel" class="settings"><summary>Optimization scores and convergence</summary><div id="scores"></div><div id="convergence"></div></details>
+        <details id="curriculum-panel" class="settings"><summary>Selected section curriculum</summary><div id="curriculum"></div></details>
+      </section>
+    </section>
+    <section id="comparison-screen" aria-labelledby="comparison-heading" hidden>
+      <header class="hero"><div>
+        <p class="eyebrow">Paired experiments</p><h1 id="comparison-heading">Algorithm Comparison Lab</h1>
+        <p>Compare GA and SA on the same profile snapshot, shared seeds, and equal candidate-evaluation budgets.</p>
+      </div></header>
+      <div class="workspace">
+        <form id="comparison-form" class="panel">
+          <h2>Experiment configuration</h2>
+          <div class="fields">
+            <label>Institution<select id="comparison-institution" required></select></label>
+            <label>Academic term<select id="comparison-term" required></select></label>
+            <label>Starting method<select id="comparison-method"><option value="reference">Reference</option><option value="scratch">Scratch</option></select></label>
+            <label>Paired random seeds<input id="comparison-seeds" type="number" min="10" max="100" step="1" value="10" required></label>
+            <label>Candidate evaluations per algorithm and seed<input id="comparison-budget" type="number" min="1" max="5000" step="1" value="153" required></label>
+          </div>
+          <p class="hint" id="comparison-method-note">Reference requires a published timetable. Both algorithms start from the same repaired placements.</p>
+          <p class="hint">Full term is the default scope. To compare one programme, select it in the advanced settings.</p>
+          <details class="settings">
+            <summary>Advanced experiment settings</summary>
+            <div class="fields">
+              <label>Scheduling scope<select id="comparison-programme"></select></label>
+              <label>First seed<input id="comparison-first-seed" type="number" min="0" max="4294967295" step="1" value="1" required></label>
+              <label>GA population<input id="comparison-population" type="number" min="2" max="60" step="1" value="9" required></label>
+              <label>GA mutation rate<input id="comparison-mutation" type="number" min="0" max="1" step="any" value="0.45" required></label>
+              <label>SA temperature<input id="comparison-temperature" type="number" min="0.000001" max="1000000000" step="any" value="0.22" required></label>
+              <label>SA cooling factor<input id="comparison-cooling" type="number" min="0" max="1" step="any" value="0.97" required></label>
+            </div>
+            <p class="hint">Programme-only scope keeps confirmed external bookings fixed. The saved profile supplies the weights. Repair is not part of the comparison.</p>
+          </details>
+          <div class="actions"><button id="comparison-run" type="submit" class="primary">Run paired comparison</button></div>
+          <p id="comparison-progress" class="hint" role="status" aria-live="polite"></p>
+        </form>
+        <aside class="panel" aria-labelledby="comparison-history-heading">
+          <h2 id="comparison-history-heading">Experiment History</h2>
+          <label>Saved experiment<select id="comparison-history"></select></label>
+          <div class="actions"><button id="comparison-open" type="button" class="secondary">Open experiment</button></div>
+          <p id="comparison-history-note" class="hint"></p>
+        </aside>
+      </div>
+      <section id="comparison-results" class="panel results" hidden>
+        <div class="section-heading"><div><h2 id="comparison-result-title">GA vs SA</h2><p id="comparison-meta" class="hint"></p></div></div>
+        <div class="actions" id="comparison-downloads">
+          <a class="button primary" id="comparison-docx">Download Academic Comparison Report (.docx)</a>
+          <a class="button secondary" id="comparison-csv">Export Raw Experimental Data (.csv)</a>
+        </div>
+        <p class="hint" id="comparison-findings"></p>
+        <div class="comparison-table" id="comparison-overall"></div>
+        <div class="actions" id="comparison-best"></div>
+        <details class="settings"><summary>Experiment settings and data coverage</summary>
+          <p class="hint" id="comparison-methodology"></p>
+          <div class="comparison-table" id="comparison-config"></div>
+          <ul id="comparison-warnings" class="findings"></ul>
+        </details>
+        <details class="settings" open><summary>Student convenience and soft constraints</summary>
+          <p class="hint">Lower is better. Component points are weighted and normalized. Student measurements use their original units. A short teaching day has less contact than twice the section’s average eligible period length; early and late minutes are unavailable when the corresponding preference is unset.</p>
+          <div class="comparison-table" id="comparison-components"></div>
+          <div class="comparison-table" id="comparison-students"></div>
+        </details>
+        <details class="settings" open><summary>Charts</summary>
+          <p class="hint">Hover or focus a value to see its exact recorded data. Convergence averages runs that reached each evaluation count; early stops reduce the sample size. The student chart uses weighted objectives so the bars share a unit.</p>
+          <div class="comparison-charts" id="comparison-charts"></div>
+        </details>
+        <details class="settings" open><summary>Individual paired seeds</summary>
+          <div class="comparison-table" id="comparison-pairs"></div>
+        </details>
+        <section class="settings" id="comparison-inspect" hidden>
+          <h3 id="comparison-timetable-title">Inspected timetable</h3>
+          <p class="hint" id="comparison-timetable-meta"></p>
+          <div class="comparison-table comparison-timetable" id="comparison-timetable"></div>
+          <form id="comparison-save"><label>Save as a new timetable revision<input id="comparison-revision-label" maxlength="100" required></label>
+            <button class="secondary" type="submit">Save inspected timetable</button></form>
+        </section>
+      </section>
+    </section>
+    <section id="profiles-screen" aria-labelledby="profiles-heading" hidden>
+      <header class="hero"><div><p class="eyebrow">Universities and terms</p><h1 id="profiles-heading">Profiles</h1>
+        <p>Switch institutions or manage a saved term. The Run screen uses the active profile automatically.</p></div></header>
+      <div class="workspace">
+        <section class="panel" aria-labelledby="switch-heading">
+          <h2 id="switch-heading">Saved profiles</h2>
+          <div class="fields"><label>Institution<select id="institution"></select></label><label>Term profile<select id="profile-list"></select></label></div>
+          <p class="hint" id="selected-profile-info"></p>
+          <div class="actions">
+            <button type="button" class="primary" id="use-profile">Use profile</button>
+            <button type="button" class="secondary" id="default-profile">Set default</button>
+          <button type="button" class="secondary" id="edit-profile">Edit configuration</button>
+          <button type="button" class="secondary" id="room-availability-button" aria-controls="room-availability-panel" aria-expanded="false">Room availability</button>
+          <button type="button" class="secondary" id="staff-import-button">Staff occupancy audit</button>
+            <button type="button" class="secondary danger" id="delete-profile">Delete</button>
+          </div>
+        <div id="staff-import-details" hidden>
+          <a id="occupancy-audit-download" class="button secondary" download="staff-occupancy-audit.json" hidden>Download full occupancy audit</a>
+          <pre id="staff-import-summary" class="import-report" tabindex="0"></pre>
+        </div>
+        <section id="room-availability-panel" class="settings" aria-labelledby="room-availability-heading" hidden>
+          <h3 id="room-availability-heading">Room availability</h3>
+          <p class="hint" id="room-availability-meta"></p>
+          <label>Room<select id="availability-room"></select></label>
+          <p id="room-availability-counts" class="hint"></p>
+          <div id="room-availability-evidence" class="comparison-table"></div>
+          <details class="settings"><summary>Teaching periods</summary><div id="room-availability-periods" class="comparison-table"></div></details>
+        </section>
+          <form id="profile-editor" hidden>
+            <h3>Edit canonical JSON</h3>
+            <label>Audit note<input id="audit-note" required></label>
+            <label>Dataset<textarea id="edit-dataset" rows="7" required spellcheck="false"></textarea></label>
+            <label>Policies<textarea id="edit-policies" rows="5" required spellcheck="false"></textarea></label>
+            <label>Curriculum<textarea id="edit-curriculum" rows="5" required spellcheck="false"></textarea></label>
+            <button type="submit" class="primary">Save correction</button>
+          </form>
+          <details class="settings"><summary>Recover a damaged profile</summary>
+            <form id="recover-form"><label>Profile ID<input id="recover-id" placeholder="institution/term" required></label>
+              <button type="submit" class="secondary">Recover last valid revision</button></form>
+          </details>
+        </section>
+        <form id="import-form" class="panel" aria-label="Import a new profile">
+          <h2>Import a new profile</h2><p class="hint">Upload the canonical JSON documents for one institution and term.</p>
+          <label>Dataset JSON<input id="dataset-file" type="file" accept=".json,application/json" required></label>
+          <label>Policies JSON<input id="policies-file" type="file" accept=".json,application/json" required></label>
+          <label>Curriculum JSON (optional)<input id="curriculum-file" type="file" accept=".json,application/json"></label>
+          <button type="submit" class="primary">Import profile</button>
+        </form>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap footer">Local timetable workspace<span>Hard constraints are checked on every final timetable.</span></footer>
+</body>
+</html>

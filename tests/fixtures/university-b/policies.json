@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0",
+  "room_type_by_component": {
+    "LECTURE": ["LECTURE"],
+    "LAB": ["LAB"],
+    "TUTORIAL": ["TUTORIAL"]
+  },
+  "preferred_rooms": ["HALL-1"],
+  "provenance": "SYNTHETIC",
+  "verification": "VERIFIED",
+  "quality": {
+    "warnings": "PROFILE_POLICY",
+    "experimental": true
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "schema_version": "1.0",
+  "dataset": "curriculum_roadmaps",
+  "institution_id": "university-b",
+  "term_id": "spring-2027",
+  "source": {
+    "source_classification": "SYNTHETIC",
+    "institution": "University B",
+    "programme_name": "BS Information Technology",
+    "url": null,
+    "retrieved_at": "2026-12-09",
+    "extraction_method": "SYNTHETIC_ACCEPTANCE_FIXTURE",
+    "notes": ["Acceptance fixture only; it uses its own institution, calendar, rooms, and codes."]
+  },
+  "programmes": [
+    {
+      "id": "BSIT",
+      "name": "BS Information Technology",
+      "versions": [
+        {
+          "id": "BSIT-2027",
+          "label": "BSIT 2027",
+          "status": "SYNTHETIC",
+          "effective_from": "2027-01-01",
+          "source_url": null,
+          "retrieved_at": "2026-12-09",
+          "total_credit_hours": 7,
+          "semesters": [
+            {
+              "number": 3,
+              "label": "Term 1",
+              "credit_hours": 7,
+              "courses": [
+                {"id": "IT101-L", "source_order": 1, "course_code": "IT 101", "title": "Foundations of Computing", "component_type": "LECTURE", "theory_credit_hours": 3, "lab_credit_hours": 0, "contact_hours": null, "credit_hours": 3, "prerequisites": [], "is_elective": false, "elective_placeholder_id": null, "elective_pool": null, "alternative_components": [], "notes": []},
+                {"id": "IT101-P", "source_order": 2, "course_code": "IT 101", "title": "Foundations of Computing Lab", "component_type": "LAB", "theory_credit_hours": 0, "lab_credit_hours": 1, "contact_hours": null, "credit_hours": 1, "prerequisites": [], "is_elective": false, "elective_placeholder_id": null, "elective_pool": null, "alternative_components": [], "notes": []},
+                {"id": "MA101-L", "source_order": 3, "course_code": "MA 101", "title": "Discrete Mathematics", "component_type": "LECTURE", "theory_credit_hours": 3, "lab_credit_hours": 0, "contact_hours": null, "credit_hours": 3, "prerequisites": [], "is_elective": false, "elective_placeholder_id": null, "elective_pool": null, "alternative_components": [], "notes": []}
+              ]
+            }
+          ],
+          "elective_pools": {},
+          "unresolved_differences": []
+        }
+      ]
+    }
+  ]
+}

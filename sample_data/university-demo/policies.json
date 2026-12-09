@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "room_type_by_component": {
+    "LECTURE": [
+      "LECTURE"
+    ],
+    "LAB": [
+      "LAB"
+    ]
+  },
+  "provenance": "SYNTHETIC",
+  "verification": "VERIFIED"
+}

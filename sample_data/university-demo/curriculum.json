@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0",
+  "dataset": "curriculum_roadmaps",
+  "institution_id": "university-demo",
+  "term_id": "fall-2026",
+  "source": {
+    "source_classification": "SYNTHETIC",
+    "institution": "University Demo",
+    "notes": ["No curriculum roadmap is supplied for this fictional scheduling example."]
+  },
+  "programmes": []
+}

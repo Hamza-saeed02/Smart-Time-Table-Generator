@@ -1,0 +1,194 @@
+1
+00:00:01,200 --> 00:00:06,491
+This is Smart Time Table Generator. It
+turns a university's teaching requirements
+
+2
+00:00:06,491 --> 00:00:10,738
+into a weekly timetable and shows the
+checks behind every result.
+
+3
+00:00:14,200 --> 00:00:20,091
+Every meeting needs a time and room,
+without clashes. Labs also need compatible
+
+4
+00:00:20,091 --> 00:00:22,328
+rooms and consecutive periods.
+
+5
+00:00:26,200 --> 00:00:32,147
+The original Bahria University Fall 2026
+profile was already imported and saved at
+
+6
+00:00:32,147 --> 00:00:38,094
+revision three. It stays private. This
+recording uses a separate synthetic profile
+
+7
+00:00:38,094 --> 00:00:39,762
+for the live timetable.
+
+8
+00:00:44,200 --> 00:00:49,441
+University Demo is already saved and
+active. The profile keeps its calendar,
+
+9
+00:00:49,441 --> 00:00:54,889
+room rules and teaching requirements
+between sessions, so we can go straight to
+
+10
+00:00:54,889 --> 00:00:55,647
+scheduling.
+
+11
+00:01:01,200 --> 00:01:06,835
+In Run, choose a programme, semester, and
+section to view. We will schedule all three
+
+12
+00:01:06,835 --> 00:01:12,403
+synthetic programmes together. Reference
+keeps usable meetings from the baseline and
+
+13
+00:01:12,403 --> 00:01:15,187
+repairs conflicting or missing placements.
+
+14
+00:01:21,200 --> 00:01:26,079
+Scratch starts without the baseline
+placements. Here we choose the genetic
+
+15
+00:01:26,079 --> 00:01:31,618
+algorithm and generate a fresh timetable.
+The result schedules all nineteen required
+
+16
+00:01:31,618 --> 00:01:33,662
+meetings in the fictional term.
+
+17
+00:01:41,200 --> 00:01:46,881
+Each card shows the time, room, course,
+instructor, and section. We can filter by
+
+18
+00:01:46,881 --> 00:01:50,878
+section or teacher without changing the
+timetable itself.
+
+19
+00:02:01,200 --> 00:02:06,769
+The validator checks teacher, section and
+room overlaps, as well as room types,
+
+20
+00:02:06,769 --> 00:02:12,621
+capacity, and each lab's full span. The
+result has zero configured hard violations,
+
+21
+00:02:12,621 --> 00:02:15,652
+with provisional warnings shown separately.
+
+22
+00:02:24,200 --> 00:02:28,886
+The sample lab has unconfirmed
+availability. Potential capacity is a
+
+23
+00:02:28,886 --> 00:02:34,744
+room-only bound. The timetable still needs
+verified room availability before it could
+
+24
+00:02:34,744 --> 00:02:36,122
+be used in practice.
+
+25
+00:02:46,200 --> 00:02:52,429
+The Algorithm Comparison Lab reopens saved
+experiments. This archived Reference run
+
+26
+00:02:52,429 --> 00:02:58,732
+uses the original revision three data for
+the modelled B S C S, B S I T, and B S A I
+
+27
+00:02:58,732 --> 00:02:59,107
+term.
+
+28
+00:03:05,200 --> 00:03:10,403
+The two solvers started from matching
+candidates with the same budget. G A had a
+
+29
+00:03:10,403 --> 00:03:15,670
+lower average penalty and won all ten pairs
+here. The two hundred and thirty-five
+
+30
+00:03:15,670 --> 00:03:18,792
+meetings do not represent the entire
+university.
+
+31
+00:03:25,200 --> 00:03:30,099
+The genetic algorithm recombines and
+repairs a population of schedules.
+
+32
+00:03:30,099 --> 00:03:35,687
+Simulated annealing follows one schedule,
+sometimes accepting a worse move early.
+
+33
+00:03:35,687 --> 00:03:40,172
+This chart compares the best penalties as
+evaluations accumulate.
+
+34
+00:03:46,200 --> 00:03:51,615
+Export C S V downloads the timetable for
+the current filters. Here we clear the
+
+35
+00:03:51,615 --> 00:03:55,728
+filters and export every meeting of the
+synthetic timetable.
+
+36
+00:04:01,200 --> 00:04:06,750
+The lab downloads the recorded experiment
+as C S V or as a Word report. The public
+
+37
+00:04:06,750 --> 00:04:11,690
+replay includes the measured scores,
+timings, and charts without exposing
+
+38
+00:04:11,690 --> 00:04:13,247
+private timetable rows.
+
+39
+00:04:19,200 --> 00:04:24,187
+The project moves from saved teaching
+requirements to a checked, exportable
+
+40
+00:04:24,187 --> 00:04:29,573
+timetable. Its paired experiments let us
+compare quality and runtime while making
+
+41
+00:04:29,573 --> 00:04:31,302
+unverified inputs visible.

@@ -1,2 +1,6 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# Preserve the recorded checksums of the original datasets and workbook.
+data/** -text
+*.xlsx -text

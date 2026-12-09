@@ -1,0 +1,41 @@
+# Python and frontend build output
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.venv/
+venv/
+node_modules/
+/frontend/dist/
+
+# Local profile stores, private source material and generated exports
+/profiles/
+/.local/
+/data/
+/scripts/build_datasets.py
+*.xlsx
+*.xlsm
+*.xls
+/submission-data/
+/submission-extended/
+/docs/submission-data.zip
+/docs/exports/*
+!/docs/exports/Smart-Time-Table-Generator-Assignment-3-Report.docx
+
+# Credentials, editor metadata and temporary files
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.p12
+*.log
+*.tmp
+*.bak
+~$*
+Thumbs.db
+.DS_Store
+.vscode/
+.idea/
