@@ -4,13 +4,14 @@ const $ = (id) => document.getElementById(id);
 const penaltyLabels = {
   gaps: 'Student gaps', consecutive_periods: 'Consecutive teaching periods',
   attendance_days: 'Student attendance days', student_workload: 'Daily student workload',
+  single_meeting_days: 'One-class days',
   preferred_hours: 'Student start and finish times',
   teacher_preferences: 'Teacher time preferences', spread: 'Spread across days',
   teacher_workload: 'Daily teacher workload', room_changes: 'Room changes',
   consecutive_lectures: 'Consecutive lectures', late_lectures: 'Lectures in last slots',
 };
 const studentUnits = { gaps: 'min', consecutive_periods: 'periods', attendance_days: 'day equivalents',
-  student_workload: 'min', preferred_hours: 'min' };
+  single_meeting_days: 'section-days', student_workload: 'min', preferred_hours: 'min' };
 const algorithmLabels = { initial: 'Initial scheduler', ga: 'Genetic Algorithm', sa: 'Simulated Annealing' };
 const startingMethodLabels = { reference: 'Use Existing Timetable as Reference', scratch: 'Generate From Scratch' };
 const dayNames = { Mon: 'Monday', Tue: 'Tuesday', Wed: 'Wednesday', Thu: 'Thursday', Fri: 'Friday', Sat: 'Saturday', Sun: 'Sunday' };
@@ -71,6 +72,13 @@ function refreshButtons() {
   $('load-revision').disabled = !$('revision-list').value;
 }
 
+function showStartingMethod() {
+  const summary = $('starting-method-summary');
+  const method = $('starting-scratch').checked ? 'scratch' : 'reference';
+  summary.textContent = `Starting method: ${startingMethodLabels[method]}`;
+  summary.hidden = !model.active;
+}
+
 function sectionOptions(semester, currentSection) {
   const rows = (model.active?.groups ?? []).filter((row) => row.programme_id === $('programme').value && row.semester === Number(semester));
   options('section', rows.map((row) => [row.id, row.label]), currentSection);
@@ -112,6 +120,11 @@ function showProfileInfo() {
   $('room-availability-button').setAttribute('aria-expanded', String(!$('room-availability-panel').hidden));
 }
 
+function groupLabel(id, label) {
+  const programme = (model.active?.groups ?? []).find((group) => group.id === id)?.programme_id;
+  return programme ? `${label} · ${programme}` : label;
+}
+
 function renderRevisions(preferred) {
   const rows = model.timetables.filter((row) => !row.damaged);
   const items = rows.map((row) => [row.id, `${row.label} · r${row.revision} · ${algorithmLabels[row.algorithm]}`]);
@@ -151,25 +164,28 @@ function setState(data) {
   if (!same || $('scope-control').hidden) $('schedule-scope').value = 'term';
   $('scope-note').hidden = $('schedule-scope').value !== 'programme';
   const hasPublished = Boolean(model.active?.has_published_timetable);
-  const preferScratch = selectedStartingMethods.get(active?.profile_id) === 'scratch';
+  const useReference = hasPublished && selectedStartingMethods.get(active?.profile_id) === 'reference';
   $('starting-reference').disabled = !hasPublished;
-  $('starting-scratch').checked = !hasPublished || preferScratch;
-  $('starting-reference').checked = hasPublished && !preferScratch;
+  $('starting-scratch').checked = !useReference;
+  $('starting-reference').checked = useReference;
   $('starting-method-note').hidden = !active || hasPublished;
+  showStartingMethod();
   const selection = data.selection?.profile_id === active?.profile_id ? data.selection : null;
   options('programme', (active?.programmes ?? []).map((name) => [name, name]), selection?.programme_id);
   semesterOptions(selection?.semester, selection?.section_id);
   if (!same || previous?.revision !== active?.revision) configureWeights(data.active?.weights);
   const policy = data.active?.student_convenience ?? {};
+  const preferences = data.active?.generation_preferences;
   const hours = [];
   if (policy.preferred_earliest_start) hours.push(`start from ${policy.preferred_earliest_start}`);
   if (policy.preferred_latest_finish) hours.push(`finish by ${policy.preferred_latest_finish}`);
   const preferredHours = hours.length
-    ? `${policy.enforce_time_window ? 'Required' : 'Preferred'} student hours: ${hours.join(', ')}.`
-    : 'No preferred student hours are configured.';
-  const maximum = policy.preferred_max_daily_contact_minutes;
-  $('student-policy-summary').textContent = active
-    ? `${preferredHours}${maximum ? ` Preferred daily contact limit: ${maximum} min.` : ''}` : '';
+    ? `${policy.enforce_time_window ? 'Required' : 'Preferred'} student hours: ${hours.join(', ')}. ` : '';
+  const defaultFinish = preferences?.preferred_latest_finish && !policy.preferred_latest_finish
+    ? `Preferred finish: ${preferences.preferred_latest_finish}. ` : '';
+  $('student-policy-summary').textContent = preferences
+    ? `${preferredHours}${defaultFinish}GA and SA prioritize avoiding one-class days and use a ${preferences.preferred_max_daily_contact_minutes}-minute daily teaching target.`
+    : preferredHours;
   if (!same) {
     current = null;
     $('results').hidden = true;
@@ -255,18 +271,23 @@ function renderScores(result) {
     $('scores').replaceChildren(element('p', 'No feasible timetable was available to score.', 'hint'));
     return;
   }
-  const currentFitness = result.score.fitness_model === 'student-convenience-v1';
+  const balancedWeek = result.score.fitness_model === 'student-convenience-v2';
+  const currentFitness = balancedWeek || result.score.fitness_model === 'student-convenience-v1';
   let studentPoints = 0;
   const rows = Object.entries(result.score.penalties).map(([name, value]) => {
     const unit = currentFitness ? studentUnits[name] : undefined;
     if (unit) studentPoints += value.weighted;
     return [penaltyLabels[name] ?? name, `${number(value.raw)}${unit ? ` ${unit}` : ''}`,
-      number(value.bound), value.weight, number(value.weighted)];
+      number(value.bound), balancedWeek ? number(value.weight) : value.weight, number(value.weighted)];
   });
   const proposals = result.candidate_budget === undefined ? '' : ` ${result.proposals}/${result.candidate_budget} search proposals used.`;
+  const explanation = [element('p', currentFitness ? `Student convenience subtotal: ${number(studentPoints)} points.`
+    : 'This saved score uses the earlier fitness formula.', 'hint')];
+  if (balancedWeek) {
+    explanation.push(element('p', 'Each one-class day costs one point. The other penalties together cost less than one. The table shows effective weights.', 'hint'));
+  }
   $('scores').replaceChildren(
-    element('p', currentFitness ? `Student convenience subtotal: ${number(studentPoints)} points.`
-      : 'This saved score uses the earlier fitness formula.', 'hint'),
+    ...explanation,
     table(['Penalty', 'Raw', 'Normalizer', 'Weight', 'Weighted'], rows),
     element('p', `Teacher preferences supplied for ${result.score.preference_teachers_known}/${result.score.teaching_teachers} teachers. Search: ${number(result.search_seconds)} s, ${result.evaluations} scored or validated candidates.${proposals}`, 'hint'),
   );
@@ -304,21 +325,34 @@ function renderGrid() {
   if (!current) return;
   const group = $('filter-group').value;
   const teacher = $('filter-teacher').value;
-  const selected = current.rows.filter((row) => (!group || row.group_ids.includes(group)) && (!teacher || row.teacher_ids.includes(teacher)));
-  const columns = [];
+  const sectionRows = current.rows.filter((row) => !group || row.group_ids.includes(group));
+  const preferredFinish = current.generation_preferences?.preferred_latest_finish;
+  const showQuality = Boolean(group && current.generation_preferences && sectionRows.length);
+  const columns = [], loneDays = [], lateDays = [];
   for (const [day, name] of Object.entries(dayNames)) {
-    const meetings = selected.filter((row) => row.weekday === day);
+    const sectionMeetings = sectionRows.filter((row) => row.weekday === day);
+    if (showQuality) {
+      if (sectionMeetings.length === 1) loneDays.push(name);
+      if (preferredFinish && sectionMeetings.some((row) => row.end > preferredFinish)) lateDays.push(name);
+    }
+    const meetings = sectionMeetings.filter((row) => !teacher || row.teacher_ids.includes(teacher));
     if (!meetings.length) continue;
     const panel = element('section', undefined, 'day');
     panel.append(element('h3', meetings[0].date ? `${name} · ${meetings[0].date}` : name));
     for (const row of meetings) {
       const item = element('article', undefined, 'meeting');
       item.append(element('time', `${row.start}–${row.end} · ${row.room}`), element('strong', row.course_code),
-        element('small', row.title), element('small', row.teachers.join(', ')), element('small', row.groups.join(' / ')));
+        element('small', row.title), element('small', row.teachers.join(', ')),
+        element('small', row.groups.map((label, index) => groupLabel(row.group_ids[index], label)).join(' / ')));
       panel.append(item);
     }
     columns.push(panel);
   }
+  const quality = $('section-quality');
+  quality.hidden = !showQuality;
+  const lateSummary = preferredFinish ? ` · Finishes after ${preferredFinish}: ${lateDays.join(', ') || 'None'}` : '';
+  quality.textContent = showQuality
+    ? `One-class days: ${loneDays.join(', ') || 'None'}${lateSummary}` : '';
   $('schedule').replaceChildren(...(columns.length ? columns : [element('p', 'No meetings for this view.', 'hint')]));
   const query = new URLSearchParams(current.id ? { id: current.id } : { token: current.token });
   if (group) query.set('group', group);
@@ -335,6 +369,7 @@ function renderResult(result) {
   const scope = result.scope === 'programme' ? `${result.selection.programme} only` : 'Full term';
   $('result-meta').textContent = `${algorithmLabels[result.algorithm]} · ${scope} · Starting Method: ${method} · seed ${result.config.seed} · ${result.week_of ? `Week of ${result.week_of}` : 'Weekly template'} · profile revision ${result.profile_revision}${result.id ? ` · timetable revision ${result.revision}` : ''}`;
   const score = result.score;
+  const student = score?.student_metrics;
   $('metrics').replaceChildren(
     metric('Required meetings', `${result.rows.length}/${result.required_meetings}`),
     metric('Hard violations', result.validation.hard_violation_count),
@@ -343,6 +378,10 @@ function renderResult(result) {
     metric('Objective', score ? number(score.objective) : '—'),
     metric('Generation runtime', `${number(result.runtime_seconds ?? result.preparation_seconds + result.search_seconds)} s`),
     metric('Validation', result.validation.status.replaceAll('_', ' ')),
+    ...(student?.single_meeting_days === undefined ? [] : [
+      metric('One-class section-days', student.single_meeting_days),
+      metric('Minutes after preferred finish', student.late_minutes ?? '—'),
+    ]),
   );
   const initialization = result.initialization;
   const seedLabels = {
@@ -372,7 +411,7 @@ function renderResult(result) {
     if (leftSemester !== rightSemester) return leftSemester - rightSemester;
     return leftLabel.localeCompare(rightLabel, undefined, { numeric: true });
   });
-  options('filter-group', [['', 'All sections'], ...orderedGroups], result.selection.section);
+  options('filter-group', [['', 'All sections'], ...orderedGroups.map(([id, label]) => [id, groupLabel(id, label)])], result.selection.section);
   options('filter-teacher', [['', 'All teachers'], ...teachers]);
   $('filters').hidden = !complete;
   $('export').hidden = !complete;
@@ -435,6 +474,28 @@ function readConfig(repair) {
   return config;
 }
 
+function startRunProgress({ algorithm, config }) {
+  const progress = $('run-progress');
+  progress.hidden = false;
+
+  $('run-progress-title').textContent = config.repair ? 'Repairing your timetable' : 'Building your timetable';
+  const method = config.generation_mode === 'scratch' ? 'From scratch' : 'Published reference';
+  $('run-progress-message').textContent = `${algorithmLabels[algorithm]} · ${config.repair ? 'Existing timetable' : method}`;
+  const started = performance.now();
+  const elapsed = $('run-progress-elapsed');
+  const updateElapsed = () => {
+    const seconds = Math.floor((performance.now() - started) / 1000);
+    elapsed.textContent = `${seconds} s elapsed`;
+  };
+  updateElapsed();
+  progress.scrollIntoView({ block: 'start' });
+  const timer = window.setInterval(updateElapsed, 1000);
+  return () => {
+    window.clearInterval(timer);
+    progress.hidden = true;
+  };
+}
+
 function operation(handler) {
   return async (event) => {
     try { await handler(event); }
@@ -455,6 +516,7 @@ $('algorithm').onchange = solverOptions;
 $('schedule-scope').onchange = () => { $('scope-note').hidden = $('schedule-scope').value !== 'programme'; };
 $('starting-method').onchange = (event) => {
   if (model.active) selectedStartingMethods.set(model.active.profile.profile_id, event.target.value);
+  showStartingMethod();
 };
 $('exception-kind').onchange = exceptionOptions;
 $('institution').onchange = () => termOptions();
@@ -477,17 +539,24 @@ $('run-form').onsubmit = operation(async (event) => {
   if (repair && $('exception-kind').value) body.exceptions = [{ kind: $('exception-kind').value, id: $('exception-id').value, period_id: $('exception-period').value }];
   busy = true;
   refreshButtons();
-  announce(repair ? 'Repairing the timetable…' : 'Generating a timetable…');
+  announce('');
+  const stopProgress = startRunProgress(body);
+  let result;
   try {
-    const result = await request('/api/generate', body);
-    if (profile !== model.active?.profile.profile_id) return;
-    renderResult(result);
-    announce(result.status === 'COMPLETE' ? 'Timetable ready.' : 'No feasible timetable was found. See the validation details.', result.status !== 'COMPLETE');
-    $('results').scrollIntoView({ block: 'start' });
+    result = await request('/api/generate', body);
+  } catch (error) {
+    announce(error.message, true);
+    if (!$('run-screen').hidden) $('notice').scrollIntoView({ block: 'start' });
+    return;
   } finally {
+    stopProgress();
     busy = false;
     refreshButtons();
   }
+  if (profile !== model.active?.profile.profile_id) return;
+  renderResult(result);
+  announce(result.status === 'COMPLETE' ? 'Timetable ready.' : 'No feasible timetable was found. See the validation details.', result.status !== 'COMPLETE');
+  $('results').scrollIntoView({ block: 'start' });
 });
 
 $('load-revision').onclick = operation(async () => {

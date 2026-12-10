@@ -34,9 +34,9 @@
             <label>Semester<select id="semester" required></select></label>
             <label>Section<select id="section" required></select></label>
             <label>Algorithm<select id="algorithm">
-              <option value="initial">Initial scheduler</option>
+              <option value="initial">Initial scheduler (feasibility only)</option>
               <option value="ga">Genetic Algorithm (GA)</option>
-              <option value="sa">Simulated Annealing (SA)</option>
+              <option value="sa" selected>Simulated Annealing (SA)</option>
             </select></label>
             <label id="scope-control" hidden>Scheduling scope<select id="schedule-scope">
               <option value="term">Full term (all modelled programmes)</option>
@@ -44,33 +44,34 @@
             </select></label>
           </div>
           <p id="scope-note" class="hint" hidden>Only the selected programme's classes move. Confirmed external bookings stay fixed; missing or unconfirmed bookings produce warnings.</p>
-          <fieldset id="starting-method" class="starting-method">
-            <legend>Starting Method</legend>
-            <label class="starting-choice">
-              <input id="starting-reference" type="radio" name="starting-method" value="reference" checked>
-              <span>Use Existing Timetable as Reference<small>Start with the institution's existing timetable and optimize it.</small></span>
-            </label>
-            <label class="starting-choice">
-              <input id="starting-scratch" type="radio" name="starting-method" value="scratch">
-              <span>Generate From Scratch<small>Build a new timetable without using existing placements.</small></span>
-            </label>
-            <p id="starting-method-note" class="hint" hidden>This term has no published timetable yet.</p>
-          </fieldset>
-          <details class="settings">
-            <summary>Calendar and optimization settings</summary>
+          <p id="starting-method-summary" class="hint" hidden></p>
+          <details id="advanced-settings" class="settings">
+            <summary>Advanced settings</summary>
+            <fieldset id="starting-method" class="starting-method">
+              <legend>Starting Method</legend>
+              <label class="starting-choice">
+                <input id="starting-scratch" type="radio" name="starting-method" value="scratch" checked>
+                <span>Generate From Scratch<small>Build a new timetable without using existing placements.</small></span>
+              </label>
+              <label class="starting-choice">
+                <input id="starting-reference" type="radio" name="starting-method" value="reference">
+                <span>Use Existing Timetable as Reference<small>Start with the institution's existing timetable and optimize it.</small></span>
+              </label>
+              <p id="starting-method-note" class="hint" hidden>This term has no published timetable yet.</p>
+            </fieldset>
             <div class="fields">
               <label>Week of (Monday)<input id="week-of" type="date"></label>
               <label data-search hidden>Random seed<input id="seed" type="number" value="42" min="0" max="4294967295" step="1"></label>
-              <label data-search hidden>Candidate budget<input id="candidate-budget" type="number" value="152" min="0" max="5000" step="1"></label>
+              <label data-search hidden>Candidate budget<input id="candidate-budget" type="number" value="240" min="0" max="5000" step="1"></label>
               <label data-ga hidden>Population<input id="population" type="number" value="10" min="2" max="60" step="1"></label>
               <label data-ga hidden>Mutation rate<input id="mutation" type="number" value="0.45" min="0" max="1" step="any"></label>
-              <label data-sa hidden>Temperature<input id="temperature" type="number" value="1" min="0.000001" step="any"></label>
+              <label data-sa hidden>Temperature<input id="temperature" type="number" value="0.22" min="0.000001" step="any"></label>
               <label data-sa hidden>Cooling rate<input id="cooling" type="number" value="0.96" min="0" max="1" step="any"></label>
             </div>
             <p class="hint">Leave the date blank for a weekly template. Set weights to zero to turn off individual soft penalties.</p>
-            <p id="student-policy-summary" class="hint"></p>
             <div id="weight-fields" class="fields"></div>
           </details>
+          <p id="student-policy-summary" class="hint"></p>
           <div class="actions"><button type="submit" class="primary" id="generate" value="generate">Generate timetable</button></div>
           <details id="repair-settings" class="settings">
             <summary>Repair an existing timetable</summary>
@@ -95,6 +96,124 @@
           </form>
         </aside>
       </div>
+      <section id="run-progress" class="run-progress results" aria-labelledby="run-progress-title" hidden>
+        <header class="run-progress-header">
+          <div>
+            <p class="eyebrow">03 · Results</p>
+            <h2 id="run-progress-title">Building your timetable</h2>
+            <p id="run-progress-message" role="status"></p>
+          </div>
+          <p id="run-progress-elapsed"></p>
+        </header>
+        <svg class="run-progress-scene" viewBox="0 0 1200 460" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+          <defs>
+            <radialGradient id="run-scene-glow">
+              <stop stop-color="#54aafe" stop-opacity=".2"/>
+              <stop offset="1" stop-color="#54aafe" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="run-floor-shadow">
+              <stop stop-color="#030914" stop-opacity=".88"/>
+              <stop offset="1" stop-color="#030914" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="run-orbit-light">
+              <stop stop-color="#66f3d9" stop-opacity=".08"/>
+              <stop offset=".42" stop-color="#80bfff" stop-opacity=".65"/>
+              <stop offset="1" stop-color="#c5a0ff" stop-opacity=".12"/>
+            </linearGradient>
+            <linearGradient id="run-board-glass" x2="0" y2="100%">
+              <stop stop-color="#223b59"/>
+              <stop offset="1" stop-color="#122239"/>
+            </linearGradient>
+            <linearGradient id="run-slot-mint" x2="0" y2="100%">
+              <stop stop-color="#7af3dc" stop-opacity=".53"/>
+              <stop offset="1" stop-color="#39aea9" stop-opacity=".16"/>
+            </linearGradient>
+            <linearGradient id="run-slot-blue" x2="0" y2="100%">
+              <stop stop-color="#78b7ff" stop-opacity=".55"/>
+              <stop offset="1" stop-color="#5288ee" stop-opacity=".16"/>
+            </linearGradient>
+            <linearGradient id="run-slot-violet" x2="0" y2="100%">
+              <stop stop-color="#c4a0ff" stop-opacity=".56"/>
+              <stop offset="1" stop-color="#7656e4" stop-opacity=".18"/>
+            </linearGradient>
+            <radialGradient id="run-orb-halo">
+              <stop offset=".25" stop-color="#79bdff" stop-opacity=".56"/>
+              <stop offset="1" stop-color="#7d6efe" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="run-orb-glass" cx="34%" cy="28%" r="78%" fx="27%" fy="23%">
+              <stop stop-color="#f7ffff"/>
+              <stop offset=".2" stop-color="#a6f5ff"/>
+              <stop offset=".39" stop-color="#43c9ee"/>
+              <stop offset=".62" stop-color="#3f69db"/>
+              <stop offset=".84" stop-color="#673dc7"/>
+              <stop offset="1" stop-color="#181846"/>
+            </radialGradient>
+            <radialGradient id="run-orb-rim" cx="70%" cy="85%" r="62%">
+              <stop stop-color="#f499ff" stop-opacity=".7"/>
+              <stop offset="1" stop-color="#e59eff" stop-opacity="0"/>
+            </radialGradient>
+            <clipPath id="run-orb-edge"><circle r="71"/></clipPath>
+            <path id="run-scene-spark" d="M0-10 2-2 10 0 2 2 0 10-2 2-10 0-2-2Z"/>
+          </defs>
+
+          <!-- The week, orbit and lights are decorative; they do not encode live progress. -->
+          <ellipse cx="600" cy="222" rx="525" ry="250" fill="url(#run-scene-glow)"/>
+          <g fill="none" stroke="url(#run-orbit-light)" stroke-width="1.4">
+            <ellipse cx="600" cy="184" rx="385" ry="103" transform="rotate(-11 600 184)"/>
+            <ellipse cx="600" cy="181" rx="322" ry="79" transform="rotate(12 600 181)" opacity=".55"/>
+            <ellipse cx="600" cy="189" rx="343" ry="119" transform="rotate(-5 600 189)" stroke-dasharray="3 10"/>
+          </g>
+          <g fill="#a3e7ff" opacity=".7">
+            <use href="#run-scene-spark" x="287" y="134"/>
+            <use href="#run-scene-spark" x="875" y="82"/>
+            <use href="#run-scene-spark" x="963" y="205"/>
+            <circle cx="200" cy="207" r="2"/><circle cx="355" cy="64" r="2.1"/>
+            <circle cx="455" cy="123" r="2.4"/><circle cx="660" cy="44" r="2.2"/>
+            <circle cx="797" cy="109" r="3"/><circle cx="1008" cy="126" r="1.8"/>
+          </g>
+
+          <ellipse cx="600" cy="424" rx="550" ry="29" fill="url(#run-floor-shadow)"/>
+          <path d="M106 420H1094V429H106Z" fill="#0b1629" stroke="#526f9a" stroke-opacity=".45"/>
+          <path d="M281 237H919L1094 420H106Z" fill="url(#run-board-glass)" stroke="#87acef" stroke-opacity=".66" stroke-width="1.5" stroke-linejoin="round"/>
+          <path d="M281 237H919L941 260H259Z" fill="#9ed9fb" fill-opacity=".13"/>
+          <path d="M409 237L304 420M536 237L501 420M664 237L699 420M791 237L896 420M259 260H941M232 288H968M198 324H1002M155 369H1045"
+                fill="none" stroke="#a2c9f0" stroke-opacity=".3"/>
+          <g class="run-progress-days">
+            <text x="336" y="253">Mon</text><text x="468" y="253">Tue</text><text x="600" y="253">Wed</text>
+            <text x="732" y="253">Thu</text><text x="864" y="253">Fri</text>
+          </g>
+          <g fill="url(#run-slot-mint)" stroke="#73ead6" stroke-opacity=".62" stroke-linejoin="round">
+            <path d="M266 265H381L371 282H250Z"/><path d="M687 294H812L826 318H691Z"/>
+            <path d="M530 330H670L676 362H524Z"/><path d="M341 375H498L491 412H320Z"/>
+          </g>
+          <g fill="url(#run-slot-blue)" stroke="#8fbfff" stroke-opacity=".6" stroke-linejoin="round">
+            <path d="M543 265H657L660 282H540Z"/><path d="M204 330H343L325 362H173Z"/>
+            <path d="M702 375H859L880 412H709Z"/>
+          </g>
+          <g fill="url(#run-slot-violet)" stroke="#c8a8ff" stroke-opacity=".65" stroke-linejoin="round">
+            <path d="M819 265H934L950 282H829Z"/><path d="M388 294H513L509 318H374Z"/>
+            <path d="M857 330H996L1027 362H875Z"/>
+          </g>
+
+          <g class="run-progress-orb">
+            <ellipse cx="600" cy="361" rx="160" ry="27" fill="url(#run-orb-halo)" opacity=".7"/>
+            <g transform="translate(600 166)">
+              <g class="run-progress-sphere">
+                <circle r="119" fill="url(#run-orb-halo)"/>
+                <circle r="71" fill="url(#run-orb-glass)"/>
+                <circle r="71" fill="url(#run-orb-rim)" stroke="#c6ebff" stroke-opacity=".65" stroke-width="1.2"/>
+                <g clip-path="url(#run-orb-edge)" fill="none">
+                  <path d="M-77-9C-47-52 3-5 78-33" stroke="#d7ffff" stroke-opacity=".44" stroke-width="1.6"/>
+                  <path d="M-81 12C-41-19-15 45 30 35S58 6 80 12" stroke="#ecb9ff" stroke-opacity=".56" stroke-width="2"/>
+                  <path d="M-83 35C-35 64 38 50 76 27" stroke="#91ddfb" stroke-opacity=".43" stroke-width="1.2"/>
+                </g>
+                <ellipse cx="-24" cy="-35" rx="18" ry="7" transform="rotate(-28 -24 -35)" fill="#f7ffff" opacity=".42"/>
+                <path d="M-54-35A65 65 0 0 1-8-64" fill="none" stroke="#f7ffff" stroke-opacity=".6" stroke-width="2" stroke-linecap="round"/>
+              </g>
+            </g>
+          </g>
+        </svg>
+      </section>
       <section id="results" class="panel results" aria-live="polite" hidden>
         <div class="section-heading">
           <div><p class="eyebrow">03 · RESULTS</p><h2 id="result-title">Timetable</h2><p class="hint" id="result-meta"></p></div>
@@ -107,6 +226,7 @@
           <label>Section view<select id="filter-group"></select></label>
           <label>Teacher view<select id="filter-teacher"></select></label>
         </div>
+        <p id="section-quality" class="hint" hidden></p>
         <div id="schedule" class="schedule" aria-label="Timetable grouped by day"></div>
         <details id="room-capacity-panel" class="settings" hidden><summary>Lab capacity and programme coverage</summary><div id="room-capacity"></div></details>
         <details id="validation-panel" class="settings"><summary>Validation, conflicts and changes</summary><div id="validation"></div></details>

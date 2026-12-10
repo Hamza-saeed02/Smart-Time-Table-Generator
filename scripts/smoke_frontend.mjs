@@ -121,12 +121,48 @@ try {
   await screenshot('profiles.png', '1. Import and activate an independent university profile');
   await click('#use-profile');
   await waitUntil(cdp, "!document.getElementById('run-screen').hidden && document.getElementById('section').value === 'GROUP-A'");
+  assert.equal(await cdp.evaluate("document.getElementById('algorithm').value"), 'sa');
+  assert.match(await cdp.evaluate("document.getElementById('student-policy-summary').textContent"), /Preferred finish: 16:30/);
 
   await change('algorithm', 'ga');
   await change('candidate-budget', '8');
   if (recordDemo) await screenshot(null, '2. Select the programme, semester, section and GA');
+  // Hold the real generate response so the loading state can be tested on a fast fixture.
+  const holdGeneration = (overrides = {}) => cdp.evaluate(`(() => {
+    const fetchRequest = window.fetch;
+    const release = new Promise(resolve => { window.releaseGeneration = resolve; });
+    window.fetch = async (url, options) => {
+      if (url !== '/api/generate') return fetchRequest(url, options);
+      window.fetch = fetchRequest;
+      const body = { ...JSON.parse(options.body), ...${JSON.stringify(overrides)} };
+      const response = await fetchRequest(url, { ...options, body: JSON.stringify(body) });
+      await release;
+      return response;
+    };
+  })()`);
+  await holdGeneration();
   await click('#generate');
+  await waitUntil(cdp, "!document.getElementById('run-progress').hidden && document.getElementById('generate').disabled");
+  const stageSize = "document.getElementById('run-progress').getBoundingClientRect().toJSON()";
+  const loading = await cdp.evaluate(stageSize);
+  assert.ok(loading.height > 400, 'The animation should fill the results area');
+  assert.equal(await cdp.evaluate("document.getElementById('run-progress-message').textContent"), 'Genetic Algorithm · From scratch');
+  const orbTransform = "getComputedStyle(document.querySelector('.run-progress-orb')).transform";
+  const initialTransform = await cdp.evaluate(orbTransform);
+  await waitUntil(cdp, `${orbTransform} !== ${JSON.stringify(initialTransform)}`);
+  await waitUntil(cdp, "parseInt(document.getElementById('run-progress-elapsed').textContent, 10) >= 1");
+  await cdp.command('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+  assert.deepEqual(await cdp.evaluate("Array.from(document.querySelectorAll('.run-progress-orb, .run-progress-sphere'), node => getComputedStyle(node).animationName)"), ['none', 'none']);
+  await cdp.command('Emulation.setEmulatedMedia', { features: [] });
+  await cdp.evaluate('window.releaseGeneration()');
   await waitUntil(cdp, "!document.getElementById('results').hidden && document.getElementById('metrics').textContent.includes('3/3')");
+  assert.equal(await cdp.evaluate("document.getElementById('run-progress').hidden && !document.getElementById('generate').disabled"), true);
+  assert.equal(await cdp.evaluate("document.getElementById('results').getBoundingClientRect().width"), loading.width);
+  const sectionQuality = await cdp.evaluate("document.getElementById('section-quality').textContent");
+  assert.match(sectionQuality, /One-class days: .*Finishes after 16:30:/);
+  await change('filter-teacher', 'LECT-A');
+  assert.equal(await cdp.evaluate("document.getElementById('section-quality').textContent"), sectionQuality);
+  await change('filter-teacher', '');
   await change('filter-group', '');
   assert.equal(await cdp.evaluate("document.querySelectorAll('.meeting').length"), 3);
   await change('filter-teacher', 'LECT-A');
@@ -197,6 +233,8 @@ try {
   assert.equal(edited.ok, true, await edited.text());
   await cdp.command('Page.reload');
   await waitUntil(cdp, "document.getElementById('profile-revision')?.textContent.includes('revision 2') && !document.getElementById('starting-reference').disabled");
+  assert.equal(await cdp.evaluate("document.getElementById('starting-scratch').checked && !document.getElementById('advanced-settings').open"), true);
+  assert.match(await cdp.evaluate("document.getElementById('starting-method-summary').textContent"), /Generate From Scratch/);
   assert.match(await cdp.evaluate("document.getElementById('student-policy-summary').textContent"), /Preferred student hours: start from 09:00, finish by 15:00/);
   await click('#nav-profiles');
   await click('#room-availability-button');
@@ -206,7 +244,13 @@ try {
   await click('#nav-run');
   await change('algorithm', 'ga');
   await change('candidate-budget', '0');
+  await click('#generate');
+  await waitUntil(cdp, "document.getElementById('result-meta').textContent.includes('Generate From Scratch') && document.getElementById('initialization-summary').textContent.includes('without published placements')");
+  assert.match(await cdp.evaluate("document.getElementById('comparison-summary').textContent"), /imported timetable \(reporting only\)/);
+  await click('#advanced-settings > summary');
   await click('#starting-reference');
+  assert.match(await cdp.evaluate("document.getElementById('starting-method-summary').textContent"), /Use Existing Timetable as Reference/);
+  await click('#advanced-settings > summary');
   await click('#generate');
   await waitUntil(cdp, "document.getElementById('result-meta').textContent.includes('Use Existing Timetable as Reference') && document.getElementById('initialization-summary').textContent.includes('repairing the reference')");
   assert.match(await cdp.evaluate("document.getElementById('room-capacity').textContent"), /Required lab meetings1/);
@@ -214,11 +258,19 @@ try {
   assert.deepEqual(await cdp.evaluate("Array.from(document.getElementById('filter-group').options, option => option.value)"),
     ['', 'GROUP-B', 'GROUP-A']);
   assert.equal(await cdp.evaluate("document.getElementById('filter-group').value"), 'GROUP-A');
-  await click('#starting-scratch');
+
+  // A second request replaces the old results while it runs and restores them if it fails.
+  await holdGeneration({ expected_profile_id: 'stale-profile' });
   await click('#generate');
-  await waitUntil(cdp, "document.getElementById('result-meta').textContent.includes('Generate From Scratch') && document.getElementById('initialization-summary').textContent.includes('without published placements')");
-  assert.match(await cdp.evaluate("document.getElementById('comparison-summary').textContent"), /imported timetable \(reporting only\)/);
-  console.log('Built UI: both starting methods verified through the API; import, GA/SA, filters, revisions, repair and CSV passed.');
+  await waitUntil(cdp, "!document.getElementById('run-progress').hidden");
+  const resultsDisplayed = "getComputedStyle(document.getElementById('results')).display !== 'none'";
+  assert.equal(await cdp.evaluate(resultsDisplayed), false);
+  await cdp.evaluate('window.releaseGeneration()');
+  await waitUntil(cdp, "document.getElementById('notice').textContent.includes('active profile changed')");
+  assert.equal(await cdp.evaluate("document.getElementById('run-progress').hidden && !document.getElementById('generate').disabled"), true);
+  assert.equal(await cdp.evaluate(resultsDisplayed), true);
+  const runBeforeComparison = await cdp.evaluate("document.getElementById('result-meta').textContent");
+  console.log('Built UI: Scratch default, Reference in Advanced, generation animation and cleanup; import, GA/SA, filters, revisions, repair and CSV passed.');
 
   await click('#nav-comparison');
   await waitUntil(cdp, "!document.getElementById('comparison-screen').hidden && !document.getElementById('comparison-run').disabled");
@@ -261,7 +313,7 @@ try {
   const noComparisonSave = await (await fetch(origin + '/api/state')).json();
   assert.deepEqual(noComparisonSave.timetables, finalState.timetables);
   await click('#nav-run');
-  assert.match(await cdp.evaluate("document.getElementById('result-meta').textContent"), /Generate From Scratch/);
+  assert.equal(await cdp.evaluate("document.getElementById('result-meta').textContent"), runBeforeComparison);
   await click('#nav-comparison');
   await click('#comparison-best button');
   await waitUntil(cdp, "!document.getElementById('comparison-inspect').hidden && document.querySelectorAll('#comparison-timetable tbody tr').length === 3");

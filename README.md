@@ -16,7 +16,7 @@ Universities must assign every required meeting to a room and time without doubl
 
 | Workspace | Capabilities |
 | --- | --- |
-| **Run** | Schedule a modelled term or one programme. Compare a reference-based run with a fresh construction. Filter the timetable by section or teacher, inspect validation and scores, download CSV, and save a named revision. |
+| **Run** | Schedule a modelled term or one programme. Start from Scratch by default, or use a published timetable under Advanced settings. The results area shows an animated loading view with elapsed time. When the timetable is ready, filter by section or teacher, inspect its scores, download CSV, or save a named revision. |
 | **Repair** | Start from a published timetable or a saved revision, block a teacher or room for a period, and minimise disruption subject to the hard constraints. |
 | **Profiles** | Import canonical JSON for an institution and term, reuse it across runs, inspect room availability evidence, and manage audited configuration revisions. |
 | **Algorithm Comparison Lab** | Run paired GA/SA comparisons, reopen experiment history, inspect convergence and per-seed results, and export experiment CSV and Word reports. |
@@ -24,7 +24,7 @@ Universities must assign every required meeting to a room and time without doubl
 <details>
 <summary>More application screenshots</summary>
 
-**Run settings — the bundled fictional profile**
+**Run settings — original demonstration with the bundled fictional profile**
 
 ![Run screen showing the synthetic profile and Reference and Scratch starting methods](docs/media/demo-dashboard.png)
 
@@ -68,7 +68,7 @@ The `.local/` directory keeps the demo separate from any existing private profil
 & $PythonExe -B scripts/serve.py --root $DemoStore --no-seed --port 8000
 ```
 
-Open [http://127.0.0.1:8000/](http://127.0.0.1:8000/). Select **BSCS → Semester 3 → Section A**, choose **GA** or **SA**, and click **Generate timetable**. **Full term** schedules all 19 meetings; the section or teacher filter changes what is displayed and exported. Repeat the launch command on subsequent sessions. Stop the server with `Ctrl+C`.
+Open [http://127.0.0.1:8000/](http://127.0.0.1:8000/). Select **BSCS → Semester 3 → Section A** and click **Generate timetable**. The Run screen defaults to **Simulated Annealing** and **Generate From Scratch**. You can select **Genetic Algorithm** or choose **Use Existing Timetable as Reference** under **Advanced settings**. **Full term** schedules all 19 meetings; the section or teacher filter changes what is displayed and exported. Repeat the launch command on subsequent sessions. Stop the server with `Ctrl+C`.
 
 To try the lab, select the fictional term, choose a starting method, and run a comparison with **10 paired seeds** and a budget such as **60 candidate evaluations**. Once it finishes, reopen it from **Experiment History**. Use the [profile format](docs/profile_format.md) when preparing another authorised dataset.
 
@@ -101,7 +101,11 @@ To try the lab, select the fictional term, choose a starting method, and run a c
 
 **Soft constraints** rank feasible schedules. The weighted, normalised score penalises student gaps, long consecutive runs, excess attendance days, uneven workload, early or late scheduling, teacher preference conflicts, same-day clustering of an offering, teacher load imbalance, and room changes. Lower is better. See the [scheduling model](docs/scheduling_model.md) for the definitions.
 
+Interactive generation adds one point for each day a section has exactly one meeting. The other penalties together contribute less than one point, giving one-class days priority. When the profile supplies no conflicting preference, the defaults are a preferred **16:30** finish and **240 minutes** of daily teaching. The solver favours fewer trips for lighter sections and a more even workload for busier ones. The results view shows one-class days and late finishes for the selected section.
+
 ## Experimental results
+
+The comparison lab and report use the original `student-convenience-v1` scoring model for reproducibility. Compare the reported penalties with runs on that same model; the updated interactive Run score uses a different scale.
 
 In the original revision 3 comparison, both solvers used seeds **1–10**, the same starting candidate for each seed, and a **60-evaluation** cap that includes initialisation and scoring the GA population. GA used population **4** and mutation **0.45**; SA used temperature **0.22** and cooling **0.97**. All 80 original runs achieved zero configured hard violations.
 
@@ -166,7 +170,7 @@ sample_data/            Fully synthetic importable term
 docs/
   demo/                 MP4, captions, narration, recording notes, and aggregate replay
   exports/              Unchanged final academic report
-  media/                Architecture diagram and current screenshots
+   media/                Architecture diagram and demonstration screenshots
   profile_format.md     Canonical profile and policy format
   scheduling_model.md   Constraints, score, and repair model
 requirements.txt        Python dependencies for the standard setup

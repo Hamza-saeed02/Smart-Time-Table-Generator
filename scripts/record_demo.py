@@ -191,9 +191,11 @@ def animate(page, key, archive_id, check):
         button('#nav-run')
         page.locator('#programme').select_option('BSCS')
         page.locator('#algorithm').select_option('ga')
+        button('#advanced-settings > summary')
         page.locator('#starting-reference').check()
     elif key == 'scratch':
         page.locator('#starting-scratch').check()
+        button('#advanced-settings > summary')
         button('#generate')
         page.wait_for_function("document.querySelector('#metrics').textContent.includes('19/19') && document.querySelector('#metrics').textContent.includes('FEASIBLE PROVISIONAL')")
         scroll('#results', 90)

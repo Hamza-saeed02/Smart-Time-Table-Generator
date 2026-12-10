@@ -123,6 +123,7 @@ class PlacementSpace:
             self.by_slot.append(dict(by_slot))
             self.lookup.append({(p.meeting.start_slot_id, p.meeting.room_code): p for p in domain})
         self.movable = tuple(i for i, domain in enumerate(self.domains) if len(domain) > 1)
+        self.time_movable = tuple(i for i in self.movable if len(self.by_slot[i]) > 1)
         self.lab_capacity = lab_capacity.report()
         if not self.failures:
             self.failures.extend(self._room_capacity_failures())
@@ -221,6 +222,95 @@ class PlacementSpace:
             inherited[index] = None
         return self.repair(inherited, rng)
 
+    def student_neighbour(self, schedule: Schedule, rng: Random, student_cost, target_days):
+        """Propose moves that address the affected sections' student penalties."""
+        section_weeks = defaultdict(lambda: defaultdict(list))
+        for placement in schedule:
+            day = placement.checked.assignment.time.weekday
+            for group in placement.checked.block.offering.group_ids:
+                section_weeks[group][day].append(placement)
+        occupied = set().union(*(placement.occupancy for placement in schedule))
+
+        # Opening a day for a heavy week needs two moves at once to avoid a new one-class day.
+        if rng.random() < 0.2:
+            spread = self._spread_student_week(schedule, rng, section_weeks, target_days, occupied)
+            if spread is not None:
+                return spread
+
+        lone_sections = {group for group, week in section_weeks.items()
+                         if len(week) > 1 and any(len(entries) == 1 for entries in week.values())}
+        lone_targets = [index for index in self.time_movable
+                        if not lone_sections.isdisjoint(schedule[index].checked.block.offering.group_ids)]
+        targets = rng.sample(lone_targets, min(4, len(lone_targets)))
+        targets += rng.sample(self.time_movable, min(3, len(self.time_movable)))
+        best_change, best_move = -1e-12, None
+        for index in dict.fromkeys(targets):
+            current = schedule[index]
+            free = occupied - current.occupancy
+            groups = current.checked.block.offering.group_ids
+            origin = current.checked.assignment.time.weekday
+            week = {(group, day): list(section_weeks[group].get(day, ()))
+                    for group in groups for day in self.inputs.calendar.slots_by_day}
+            before = student_cost(week)
+            for group in groups:
+                week[group, origin].remove(current)
+            starts = list(self.by_slot[index].values())
+            rng.shuffle(starts)
+            for options in starts:
+                if options[0].meeting.start_slot_id == current.meeting.start_slot_id:
+                    continue
+                placement = next((option for option in options if free.isdisjoint(option.occupancy)), None)
+                if placement is None:
+                    continue
+                destination = placement.checked.assignment.time.weekday
+                for group in groups:
+                    week[group, destination].append(placement)
+                change = student_cost(week) - before
+                for group in groups:
+                    week[group, destination].pop()
+                if change < best_change:
+                    best_change, best_move = change, (index, placement)
+        if best_move is None:
+            return None
+        index, placement = best_move
+        updated = list(schedule)
+        updated[index] = placement
+        return tuple(updated)
+
+    def _spread_student_week(self, schedule, rng, section_weeks, target_days, occupied):
+        heavy_sections = [group for group, week in section_weeks.items() if len(week) < target_days[group]]
+        if not heavy_sections:
+            return None
+        group = rng.choice(heavy_sections)
+        week = section_weeks[group]
+        sources = [(index, schedule[index].checked.assignment.time.weekday) for index in self.time_movable
+                   if group in schedule[index].checked.block.offering.group_ids]
+        sources = [(index, day) for index, day in sources if len(week[day]) >= 3]
+        if len(sources) < 2:
+            return None
+        rng.shuffle(sources)
+        index, origin = sources[0]
+        other = next((peer for peer, day in sources[1:] if day != origin or len(week[day]) >= 4), None)
+        if other is None:
+            return None
+        options_by_day = []
+        for position in (index, other):
+            options = defaultdict(list)
+            for placements in self.by_slot[position].values():
+                day = placements[0].checked.assignment.time.weekday
+                if day not in week:
+                    options[day].extend(placements)
+            options_by_day.append(options)
+        first, second = options_by_day
+        destinations = [day for day in first if day in second]
+        rng.shuffle(destinations)
+        free = occupied - schedule[index].occupancy - schedule[other].occupancy
+        for day in destinations:
+            proposal = self._place_pair(schedule, index, other, free, first[day], second[day], rng)
+            if proposal is not None:
+                return proposal
+        return None
+
     def neighbour(self, schedule: Schedule, rng: Random):
         if not self.movable:
             return None
@@ -254,6 +344,9 @@ class PlacementSpace:
         occupied.difference_update(second.occupancy)
         first_options = list(self.by_slot[index].get(second.meeting.start_slot_id, ()))
         second_options = list(self.by_slot[other].get(first.meeting.start_slot_id, ()))
+        return self._place_pair(schedule, index, other, occupied, first_options, second_options, rng)
+
+    def _place_pair(self, schedule, index, other, occupied, first_options, second_options, rng):
         rng.shuffle(first_options)
         rng.shuffle(second_options)
         for left in first_options:

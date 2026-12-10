@@ -9,6 +9,8 @@ from .student_convenience import StudentConvenience
 
 
 FITNESS_MODEL = "student-convenience-v1"
+BALANCED_WEEK_FITNESS_MODEL = "student-convenience-v2"
+BALANCED_WEEK_WEIGHTS = {"student_workload": 24, "preferred_hours": 24}
 
 
 @dataclass(frozen=True)
@@ -34,12 +36,15 @@ class Score:
 
 
 class Objective:
-    def __init__(self, space: PlacementSpace, weights, *, repair=False, published=None):
+    def __init__(self, space: PlacementSpace, weights, *, repair=False, published=None, fitness_model=FITNESS_MODEL):
         inputs = space.inputs
         self.calendar = inputs.calendar
         self.repair = repair
-        self.weights = resolve_soft_weights(inputs.soft_weights, weights)
-        self.student_convenience = StudentConvenience(space)
+        self.fitness_model = fitness_model
+        balanced_week = fitness_model == BALANCED_WEEK_FITNESS_MODEL
+        defaults = BALANCED_WEEK_WEIGHTS if balanced_week else {}
+        self.weights = resolve_soft_weights(defaults, inputs.soft_weights, weights)
+        self.student_convenience = StudentConvenience(space, balanced_week=balanced_week)
         self.minutes = self.calendar.spacing is None or any(block.duration_minutes for block in space.blocks)
         self.preferences = inputs.teacher_preferences
         self.teacher_days = space.teacher_days
@@ -61,6 +66,11 @@ class Objective:
             teacher_workload=max_workload,
             room_changes=sum(len(block.offering.group_ids) for block in space.blocks),
         )
+        if balanced_week:
+            # Each one-class day costs one point; the remaining penalties together cost less than one.
+            scale = 1 + sum(self.weights.values())
+            self.weights = {name: weight / scale for name, weight in self.weights.items()}
+            self.weights["single_meeting_days"] = self.bounds["single_meeting_days"]
 
         # An attribute only adds disruption if some individually legal placement
         # could have retained it, as in the rescheduling report.
@@ -80,6 +90,11 @@ class Objective:
             return option.checked.block.periods
         time = option.checked.assignment.time
         return time.end - time.start
+
+    def student_cost(self, group_days):
+        """Evaluate the student terms for whole weeks of a subset of sections."""
+        raw, _ = self.student_convenience.penalties({key: entries for key, entries in group_days.items() if entries})
+        return sum(self.weights[name] * value / self.bounds[name] for name, value in raw.items() if self.bounds[name])
 
     def assess(self, schedule: Schedule):
         group_days, room_days = defaultdict(list), defaultdict(list)
@@ -136,5 +151,5 @@ class Objective:
             objective = ((changed * base + changed_time) * base + changed_room) + soft / (1 + sum(self.weights.values()))
         return Score(
             soft, objective, penalties, self.known_preferences, len(self.teachers),
-            changed, changed_time, changed_room, student_metrics=student_metrics,
+            changed, changed_time, changed_room, fitness_model=self.fitness_model, student_metrics=student_metrics,
         )

@@ -76,6 +76,8 @@ Calculate these nonnegative penalties on a **complete, feasible** timetable. All
 scheduled sections contribute, including each section of a shared class. The
 section selected in the UI only changes the view. An eligible period is one the
 section is allowed to use under the calendar and any hard student-hours policy.
+The definitions below describe the `student-convenience-v1` experiment model;
+the Run screen uses the student week preferences described in §5.
 
 1. **Student gaps (`gaps`).** For each section/day, take the minutes of eligible
    periods between the first class's start and the last class's finish and
@@ -146,6 +148,33 @@ can trade against course spread or teacher workload. Compare solvers on the
 same inputs, policy, weights, and proposal budgets. Archived reports with
 seven components use the earlier fitness formula; their numerical scores are
 not comparable with new runs.
+
+### Student week preferences on the Run screen
+
+Interactive generation uses `student-convenience-v2`. Each day with exactly
+one meeting for a section costs one point; a multi-period lab still counts
+as one meeting. The remaining weights are divided by one plus their sum, so
+their combined score is less than one point. This gives one-class days
+priority even when avoiding one requires a late finish. The Results view
+shows remaining one-class days and late finishes for the selected section.
+
+If the profile supplies no preferred finish or daily teaching target, use
+16:30 and 240 contact minutes, respectively, for scoring. An explicit start
+at or after 16:30 suppresses that default finish. Estimate the number
+of attendance days by filling the available days up to that daily target,
+subject to each day's calendar capacity. Compact weeks can therefore be
+favoured for light loads while heavier loads can spread out; contact minutes
+above the daily target and imbalance across active days both add penalties.
+Workload and preferred hours each have a default relative weight of 24,
+unless overridden. GA and SA can propose relocations that improve the student
+penalties for the affected sections. They can also move two meetings together
+to open an extra day for a heavy week without creating a one-class day for
+that section. The same hard validator applies to every run.
+The Run screen defaults to Scratch with Simulated Annealing and a 240-proposal
+budget. If the term has a published timetable, Reference is available under
+**Advanced settings**.
+Repair still ranks timetable disruption first. The comparison lab and the
+assignment study runner use `student-convenience-v1` for reproducibility.
 
 ### Shared hard-constraint validation
 

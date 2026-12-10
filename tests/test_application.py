@@ -22,6 +22,7 @@ from backend.profiles import ProfileCorruptError, ProfileStore
 from backend.profiles.experiments import ExperimentStore
 from backend.scheduler.constraints import check_placement, validate_timetable
 from backend.scheduler.inputs import Meeting, room_period_status
+from backend.scheduler.objective import BALANCED_WEEK_FITNESS_MODEL
 from backend.scheduler.optimizer import PreparedSolver
 from backend.web import create_server
 from tests.test_profiles import UNIVERSITY_B, fixture_document
@@ -85,12 +86,18 @@ class ApplicationTests(unittest.TestCase):
         self.assertIn("Smart Time Table Generator", self.get("/"))
         state = self.import_companion()
         self.assertEqual(state["active"]["profile"]["profile_id"], UNIVERSITY_B)
+        self.assertEqual(state["active"]["generation_preferences"]["preferred_latest_finish"], "16:30")
         generated = self.generate(algorithm="ga", config={"iterations": 7, "seed": 3})
         self.assertEqual((generated["status"], len(generated["rows"])), ("COMPLETE", 3))
         self.assertEqual(generated["validation"]["hard_violation_count"], 0)
+        self.assertEqual(generated["score"]["fitness_model"], BALANCED_WEEK_FITNESS_MODEL)
+        self.assertLessEqual(generated["score"]["soft"], generated["initial_score"]["soft"])
+        # Group B only has one required meeting, so one-class days are still allowed and reported.
+        self.assertGreaterEqual(generated["score"]["student_metrics"]["single_meeting_days"], 1)
         first = self.get("/api/timetable", {"label": "Baseline", "token": generated["token"]})
         loaded = TimetableApplication(ProfileStore(self.root)).revisions.load(UNIVERSITY_B, first["id"])
         self.assertEqual(loaded["rows"], generated["rows"])
+        self.assertEqual(loaded["generation_preferences"], generated["generation_preferences"])
         affected = next(row for row in generated["meetings"] if row["offering_id"] == "O-LEC-A")
         repair = self.generate(
             algorithm="sa", baseline_id=first["id"], config={"repair": True, "iterations": 10},

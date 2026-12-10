@@ -11,7 +11,7 @@ from time import perf_counter
 from .constraints import ValidationResult, ValidationStatus, validate_timetable
 from .initial_timetable import GENERATION_MODES, ConstructionStatus, PlacementFailure, construct_initial_timetable
 from .inputs import Meeting, SchedulingInputs
-from .objective import Objective, Score
+from .objective import BALANCED_WEEK_FITNESS_MODEL, FITNESS_MODEL, Objective, Score
 from .rescheduling import ReschedulingChanges, compare_rescheduling
 from .schema import validate_soft_weights
 from .search import PlacementSpace, Schedule
@@ -35,6 +35,7 @@ class SearchConfig:
     weights: dict[str, float] = field(default_factory=dict)
     generation_mode: str = "reference"
     candidate_budget: int | None = None
+    fitness_model: str = FITNESS_MODEL
 
     def __post_init__(self):
         for name, minimum, maximum in (
@@ -63,6 +64,8 @@ class SearchConfig:
             raise ValueError("generation_mode must be 'reference' or 'scratch'")
         if self.repair and self.generation_mode == "scratch":
             raise ValueError("Repair needs a reference timetable and cannot generate from scratch.")
+        if self.fitness_model not in (FITNESS_MODEL, BALANCED_WEEK_FITNESS_MODEL):
+            raise ValueError("Unknown timetable fitness model.")
         validate_soft_weights(self.weights)
 
     def budget_for(self, algorithm):
@@ -166,7 +169,9 @@ class _Search:
         self.space = space
         self.config = config
         self.rng = Random(config.seed if stream_seed is None else stream_seed)
-        self.objective = objective if objective is not None else Objective(space, config.weights, repair=config.repair, published=published)
+        self.objective = objective if objective is not None else Objective(
+            space, config.weights, repair=config.repair, published=published, fitness_model=config.fitness_model,
+        )
         self.evaluation_limit = evaluation_limit
         # An attempt limit also bounds runs where no new candidate can be evaluated.
         self.budget = (config.budget_for(algorithm) if evaluation_limit is None
@@ -229,6 +234,15 @@ class _Search:
     def construct_candidate(self):
         return self.space.repair((None,) * len(self.space.blocks), self.rng)
 
+    def neighbour(self, schedule):
+        if (self.config.fitness_model == BALANCED_WEEK_FITNESS_MODEL
+                and not self.config.repair and self.rng.random() < 0.75):
+            guided = self.space.student_neighbour(schedule, self.rng, self.objective.student_cost,
+                                                 self.objective.student_convenience.target_days)
+            if guided is not None:
+                return guided
+        return self.space.neighbour(schedule, self.rng)
+
     def genetic(self, seed):
         config, rng = self.config, self.rng
         best = seed
@@ -277,7 +291,7 @@ class _Search:
                 )
                 child = self.space.repair(inherited, rng) if inherited not in (left.schedule, right.schedule) else inherited
                 if child is not None and rng.random() < config.mutation_rate:
-                    child = self.space.neighbour(child, rng) or child
+                    child = self.neighbour(child) or child
                 if child == left.schedule:
                     offspring.append(left)
                 elif child == right.schedule:
@@ -299,7 +313,7 @@ class _Search:
         if not self.space.movable:
             return best
         while self.take_proposal():
-            candidate = self.assess(self.space.neighbour(current.schedule, self.rng))
+            candidate = self.assess(self.neighbour(current.schedule))
             if candidate is not None:
                 increase = _cost(candidate) - _cost(current)
                 if increase <= 0 or self.rng.random() < exp(-increase / temperature):
@@ -346,8 +360,11 @@ class PreparedSolver:
 
     def comparison_pair(self, ga, sa, evaluation_budget, *, algorithms=("ga", "sa")):
         """Run both solvers, or the one solver whose parameter a study varies."""
-        if (ga.seed, ga.generation_mode, ga.weights) != (sa.seed, sa.generation_mode, sa.weights) or ga.repair or sa.repair:
-            raise ValueError("A comparison needs matching seeds, starting methods and weights, without Repair.")
+        matched = (ga.seed, ga.generation_mode, ga.weights, ga.fitness_model) == (
+            sa.seed, sa.generation_mode, sa.weights, sa.fitness_model,
+        )
+        if not matched or ga.repair or sa.repair:
+            raise ValueError("A comparison needs matching seeds, starting methods, weights and fitness models, without Repair.")
         if type(evaluation_budget) is not int or not 1 <= evaluation_budget <= 5000:
             raise ValueError("Evaluation budget must be between 1 and 5000.")
         if algorithms not in (("ga", "sa"), ("ga",), ("sa",)):

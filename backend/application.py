@@ -13,8 +13,10 @@ from backend.profiles.timetables import TimetableStore
 from backend.scheduler.constraints import check_placement
 from backend.scheduler.curriculum import compare_semester, load_canonical_dataset
 from backend.scheduler.inputs import VERIFIED, WEEKDAYS, Meeting, ProgrammeCoverage, room_period_status
+from backend.scheduler.objective import BALANCED_WEEK_FITNESS_MODEL, BALANCED_WEEK_WEIGHTS
 from backend.scheduler.optimizer import PreparedSolver, SearchConfig
-from backend.scheduler.schema import legacy_staff_matrix, resolve_soft_weights
+from backend.scheduler.schema import legacy_staff_matrix, resolve_soft_weights, student_convenience_policy
+from backend.scheduler.student_convenience import balanced_week_policy
 
 
 def _summary(summary):
@@ -31,13 +33,22 @@ def _active_details(loaded):
         "teachers": [{key: row[key] for key in ("id", "label")} for row in loaded.dataset["teachers"]],
         "rooms": [row["code"] for row in loaded.dataset["rooms"]],
         "periods": loaded.dataset["calendar"]["periods"],
-        "weights": resolve_soft_weights(loaded.policies.get("soft_weights", {})),
+        "weights": resolve_soft_weights(BALANCED_WEEK_WEIGHTS, loaded.policies.get("soft_weights", {})),
         "student_convenience": loaded.policies.get("student_convenience", {}),
+        "generation_preferences": _generation_preferences(student_convenience_policy(loaded.policies)),
     }
 
 
 def _clock(minutes):
     return f"{minutes // 60:02d}:{minutes % 60:02d}"
+
+
+def _generation_preferences(policy):
+    policy = balanced_week_policy(policy)
+    return {
+        "preferred_latest_finish": _clock(policy.latest_finish) if policy.latest_finish is not None else None,
+        "preferred_max_daily_contact_minutes": policy.max_daily_contact_minutes,
+    }
 
 
 def _schedule_rows(profile, inputs, meetings):
@@ -238,7 +249,12 @@ class TimetableApplication:
         programme, semester, section = (body.get(key) for key in ("programme", "semester", "section"))
         if not isinstance(programme, str) or type(semester) is not int or not isinstance(section, str):
             raise ProfileError("Choose a programme, semester and section.")
-        config = SearchConfig(**body.get("config", {}))
+        settings = {"fitness_model": BALANCED_WEEK_FITNESS_MODEL, **body.get("config", {})}
+        if settings["fitness_model"] == BALANCED_WEEK_FITNESS_MODEL:
+            settings.setdefault("temperature", 0.22)
+            if settings.get("candidate_budget") is None and settings.get("iterations") is None:
+                settings["candidate_budget"] = 240
+        config = SearchConfig(**settings)
         scope = body.get("scope", "term")
         if scope not in ("term", "programme"):
             raise ProfileError("Scheduling scope must be term or programme.")
@@ -284,6 +300,8 @@ class TimetableApplication:
             lab_capacity=solver.space.lab_capacity, fixed_external_bookings=len(inputs.fixed_bookings),
             programme_coverage=[asdict(row) for row in inputs.programme_coverage],
         )
+        if config.fitness_model == BALANCED_WEEK_FITNESS_MODEL:
+            document["generation_preferences"] = _generation_preferences(inputs.student_convenience)
         version = group.get("curriculum_version_id")
         if version and profile.curriculum_versions:
             document["curriculum"] = asdict(compare_semester(

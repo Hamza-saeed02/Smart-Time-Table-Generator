@@ -77,7 +77,10 @@ def read_batch(profiles, manifest_path):
                   f"Incorrect run count in {case}, seed {pair['seed']}")
             for run in pair["runs"]:
                 position = ("ga", "sa").index(run["algorithm"])
-                check(run["config"] == vars(config.search_configs(pair["seed"], record["weights"])[position]) and
+                expected_config = config.search_configs(pair["seed"], record["weights"])[position]
+                # Older runs record the fitness model at the experiment level.
+                saved_config = {"fitness_model": record["fitness_model"], **run["config"]}
+                check(saved_config == vars(expected_config) and
                       run["initial_fingerprint"] == pair["initial_fingerprint"] and 0 <= run["evaluations"] <= 60,
                       f"Run settings or budget mismatch in {case}, seed {pair['seed']}")
                 if run["feasible"]:
